@@ -485,19 +485,21 @@
     }
   ];
 
-  const DISH_EXPLORER_CATEGORIES = [
-    { id: "all", label: "All Dishes", icon: "utensils" },
-    { id: "Kottu", label: "Kottu", icon: "flame" },
-    { id: "Rice & Curry", label: "Rice & Curry", icon: "soup" },
-    { id: "Seafood", label: "Crab & Seafood", icon: "fish" },
-    { id: "Biriyani", label: "Biriyani", icon: "chef-hat" },
-    { id: "Hoppers & Breakfast", label: "Hoppers & Kiribath", icon: "sunrise" },
-    { id: "Roti & Dosai", label: "Roti & Dosai", icon: "disc" },
-    { id: "Tea & Short Eats", label: "Tea & Short Eats", icon: "coffee" }
+  const DISH_SUGGESTION_CONCEPTS = [
+    { id: "Kottu", label: "Kottu", icon: "flame", aliases: ["kottu roti", "kotthu", "kott", "cheese kottu"] },
+    { id: "Rice & Curry", label: "Rice & Curry", icon: "soup", aliases: ["rice and curry", "bath", "bath kade"] },
+    { id: "Seafood", label: "Seafood & Crab", icon: "fish", aliases: ["crab", "prawns", "cuttlefish", "fish"] },
+    { id: "Biriyani", label: "Biriyani", icon: "chef-hat", aliases: ["biryani", "buriyani"] },
+    { id: "Hoppers & Breakfast", label: "Hoppers & Kiribath", icon: "sunrise", aliases: ["appa", "hoppers", "string hoppers", "kiribath"] },
+    { id: "Roti & Dosai", label: "Roti & Dosai", icon: "disc", aliases: ["pol roti", "dosai", "parotta"] },
+    { id: "Tea & Short Eats", label: "Tea & Short Eats", icon: "coffee", aliases: ["tea", "cutlet", "rolls", "short eats"] }
   ];
+
+  const DEFAULT_MOST_VIEWED_LIMIT = 3;
 
   const STORAGE_KEYS = {
     THEME: "ceylontable_theme",
+    VIEW_MODE: "ceylontable_view_mode",
     VIEWED_SHOPS: "ceylontable_session_viewed"
   };
 
@@ -506,11 +508,10 @@
     selectedDistrict: "",
     selectedTown: "",
     referenceCoords: null,
-    exploreMode: "restaurants", // "restaurants" | "dishes"
     searchTab: "all",           // "all" | "dishes" | "restaurants"
-    selectedDishCategory: "all",
-    activeFilter: "all",
+    activeFilter: "most_viewed",// default initial state displays only most-viewed restaurant(s)
     activeDishFilter: "all",
+    viewMode: "large",          // "list" | "compact" | "large"
     keyword: "",
     activeSuggestionIdx: -1,
     currentSuggestions: [],
@@ -601,20 +602,12 @@
     if (la === 0) return lb;
     if (lb === 0) return la;
     const dp = [];
-    for (let i = 0; i <= la; i++) {
-      dp[i] = [i];
-    }
-    for (let j = 0; j <= lb; j++) {
-      dp[0][j] = j;
-    }
+    for (let i = 0; i <= la; i++) dp[i] = [i];
+    for (let j = 0; j <= lb; j++) dp[0][j] = j;
     for (let i = 1; i <= la; i++) {
       for (let j = 1; j <= lb; j++) {
         const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-        dp[i][j] = Math.min(
-          dp[i - 1][j] + 1,
-          dp[i][j - 1] + 1,
-          dp[i - 1][j - 1] + cost
-        );
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
       }
     }
     return dp[la][lb];
@@ -634,7 +627,6 @@
     }
     if (t.indexOf(q) !== -1) return 80;
 
-    // Phonetic prefix / substring match (e.g. "kolo" -> "Colombo", "kott" -> "Kottu", "jafna" -> "Jaffna")
     const pq = phoneticKey(q).replace(/\s+/g, "");
     const pt = phoneticKey(t).replace(/\s+/g, "");
     if (pq.length >= 2) {
@@ -646,7 +638,6 @@
       if (pq.length >= 3 && pt.indexOf(pq) !== -1) return 66;
     }
 
-    // Prefix-tolerant fuzzy match for 3+ chars (e.g. "bado" -> "Badulla", "pasra" -> "Passara", "biryani" -> "Biriyani")
     if (pq.length >= 3) {
       const pWords = phoneticKey(t).split(" ").filter(Boolean);
       const maxEdits = pq.length >= 6 ? 2 : 1;
@@ -655,14 +646,10 @@
         if (w.length >= pq.length - 1) {
           const prefixSlice = w.slice(0, Math.min(w.length, pq.length));
           const dist = editDistance(pq, prefixSlice);
-          if (dist <= maxEdits && pq[0] === w[0]) {
-            return 62 - dist * 6;
-          }
+          if (dist <= maxEdits && pq[0] === w[0]) return 62 - dist * 6;
           if (w.length <= pq.length + 2) {
             const fullDist = editDistance(pq, w);
-            if (fullDist <= maxEdits && pq[0] === w[0]) {
-              return 58 - fullDist * 6;
-            }
+            if (fullDist <= maxEdits && pq[0] === w[0]) return 58 - fullDist * 6;
           }
         }
       }
@@ -692,7 +679,6 @@
       );
     }
 
-    // Fallback prefix highlight for phonetic/fuzzy matches (e.g. "bado" -> highlight "Badu" in "Badulla")
     const prefixLen = Math.min(q.length, safeText.length);
     if (safeText.toLowerCase().slice(0, 2) === q.toLowerCase().slice(0, 2)) {
       return (
@@ -829,6 +815,37 @@
     }
   }
 
+  function initViewMode() {
+    const saved = localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
+    if (saved === "list" || saved === "compact" || saved === "large") {
+      state.viewMode = saved;
+    }
+    applyViewModeUI();
+  }
+
+  function setViewMode(mode) {
+    if (mode !== "list" && mode !== "compact" && mode !== "large") return;
+    state.viewMode = mode;
+    try {
+      localStorage.setItem(STORAGE_KEYS.VIEW_MODE, mode);
+    } catch (e) {}
+    applyViewModeUI();
+    trackGA4Event("switch_view_mode", { view_mode: mode });
+  }
+
+  function applyViewModeUI() {
+    const grid = document.getElementById("discoveryGrid");
+    if (grid) {
+      grid.classList.remove("view-list", "view-compact", "view-large");
+      grid.classList.add("view-" + state.viewMode);
+    }
+    document.querySelectorAll(".view-mode-btn").forEach(function (btn) {
+      const active = btn.getAttribute("data-view-mode") === state.viewMode;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
+
   function getTimeMoodConfig() {
     const hour = new Date().getHours();
     if (hour >= 5 && hour < 11) {
@@ -836,9 +853,9 @@
         icon: "sunrise",
         pill: "Morning • Breakfast & Kiribath",
         sub: "Start typing a dish, restaurant name, or town (Badulla, Passara, Ella, Colombo) for instant suggestions.",
-        dishNote: "Morning favourites right now: Hoppers, String Hoppers, Kiribath & Dosai.",
         tags: ["Hoppers", "Kiribath", "Dosai", "Ella"],
-        defaultCategory: "Hoppers & Breakfast"
+        heroBg: "./assets/images/hero-morning.jpg",
+        heroBgFallback: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=1600&q=85"
       };
     }
     if (hour >= 11 && hour < 16) {
@@ -846,9 +863,9 @@
         icon: "sun",
         pill: "Afternoon • Lunch & Rice & Curry",
         sub: "Start typing a dish, restaurant name, or town (Badulla, Passara, Kandy, Colombo) for instant suggestions.",
-        dishNote: "Midday favourites right now: Rice & Curry, Biriyani & Fresh Seafood.",
         tags: ["Rice & Curry", "Biriyani", "Passara", "Kandy"],
-        defaultCategory: "Rice & Curry"
+        heroBg: "./assets/images/hero-afternoon.jpg",
+        heroBgFallback: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=1600&q=85"
       };
     }
     if (hour >= 16 && hour < 19) {
@@ -856,33 +873,46 @@
         icon: "coffee",
         pill: "Evening • Snacks & Ceylon Tea",
         sub: "Start typing pol roti, tea, restaurants, or towns across Sri Lanka for instant suggestions.",
-        dishNote: "Evening cravings right now: Pol Roti, Tea & Short Eats, and Crispy Cuttlefish.",
         tags: ["Pol Roti", "Tea", "Ella", "Galle"],
-        defaultCategory: "Tea & Short Eats"
+        heroBg: "./assets/images/hero-evening-night.jpg",
+        heroBgFallback: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=85"
       };
     }
     return {
       icon: "moon",
       pill: "Night • Dinner & Hot Kottu",
       sub: "Start typing a dish (Kottu), restaurant name, or town (Badulla, Passara, Ella, Colombo) for instant suggestions.",
-      dishNote: "Tonight's top cravings: Hot Kottu, Biriyani, Egg Hoppers & Seafood.",
       tags: ["Kottu", "Biriyani", "Badulla", "Colombo"],
-      defaultCategory: "Kottu"
+      heroBg: "./assets/images/hero-evening-night.jpg",
+      heroBgFallback: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=85"
     };
   }
 
   function applyTimeOfDayContext() {
     const mood = getTimeMoodConfig();
+    const heroBgImg = document.getElementById("heroBgImage");
     const pill = document.getElementById("timeMoodPill");
     const sub = document.getElementById("timeContextSub") || document.querySelector(".search-panel-sub");
     const tagsWrap = document.getElementById("timeMoodTags");
-    const dishNote = document.getElementById("dishTimeContextLabel");
+
+    if (heroBgImg) {
+      let fallbackStage = 0;
+      heroBgImg.onerror = function () {
+        if (fallbackStage === 0 && mood.heroBgFallback) {
+          fallbackStage = 1;
+          heroBgImg.src = mood.heroBgFallback;
+          return;
+        }
+        heroBgImg.hidden = true;
+      };
+      heroBgImg.hidden = false;
+      heroBgImg.src = mood.heroBg;
+    }
 
     if (pill) {
       pill.innerHTML = lucideIcon(mood.icon, "icon-xs") + "<span>" + escapeHtml(mood.pill) + "</span>";
     }
     if (sub) sub.textContent = mood.sub;
-    if (dishNote) dishNote.textContent = mood.dishNote;
 
     if (tagsWrap) {
       tagsWrap.innerHTML = mood.tags.map(function (tag) {
@@ -921,25 +951,19 @@
       catalog.push(item);
     }
 
-    // 1. Dish Categories & Popular Sri Lankan Dishes
-    DISH_EXPLORER_CATEGORIES.forEach(function (cat) {
-      if (cat.id === "all") return;
+    DISH_SUGGESTION_CONCEPTS.forEach(function (cat) {
       addItem({
         type: "dish",
         badge: "Dish",
         icon: cat.icon,
-        title: cat.id === "Seafood" ? "Seafood & Crab" : cat.id,
+        title: cat.label,
         subtitle: "Explore all " + cat.label + " across Sri Lanka",
-        value: cat.id === "Seafood" ? "Seafood" : cat.id,
-        aliases: cat.id === "Kottu" ? ["kottu roti", "kotthu", "kott", "cheese kottu"] :
-                 cat.id === "Rice & Curry" ? ["rice and curry", "bath", "bath kade"] :
-                 cat.id === "Biriyani" ? ["biryani", "buriyani"] :
-                 cat.id === "Hoppers & Breakfast" ? ["appa", "hoppers", "string hoppers", "kiribath"] : []
+        value: cat.id,
+        aliases: cat.aliases
       });
     });
 
     state.shops.filter(function (s) { return s.status === "active"; }).forEach(function (shop) {
-      // 2. Menu Dishes
       (shop.menu || []).forEach(function (dish) {
         addItem({
           type: "dish",
@@ -952,7 +976,6 @@
         });
       });
 
-      // 3. Restaurants / Hotels
       addItem({
         type: "restaurant",
         badge: "Restaurant",
@@ -964,7 +987,6 @@
       });
     });
 
-    // 4. All 25 Districts & Towns/Cities
     Object.keys(SRI_LANKA_LOCATIONS).sort().forEach(function (district) {
       addItem({
         type: "location",
@@ -1008,7 +1030,6 @@
     catalog.forEach(function (item) {
       const s = scoreMatch(q, item.title, item.aliases);
       if (s > 0) {
-        // Give gentle priority boost to Districts and core Dishes on close ties
         const priorityBoost = item.locKind === "district" ? 4 : (item.type === "dish" ? 2 : 0);
         scored.push({ item: item, score: s + priorityBoost });
       }
@@ -1067,7 +1088,6 @@
 
     list.querySelectorAll(".suggestion-item").forEach(function (el) {
       el.addEventListener("mousedown", function (e) {
-        // Use mousedown so selection fires cleanly before input blur
         e.preventDefault();
         const idx = Number(el.getAttribute("data-sug-idx"));
         applySearchSuggestion(state.currentSuggestions[idx]);
@@ -1116,14 +1136,11 @@
     const input = document.getElementById("keywordSearch");
 
     if (item.type === "location") {
-      // Clear keyword and scope location cleanly, OR search by location name
-      // Let's apply the location scope AND set clean search or show spots at that location immediately!
       state.keyword = item.value;
       if (input) input.value = item.value;
       updateClearKeywordBtn();
       closeSearchSuggestions();
 
-      // Also set reference coordinates so distance badges & Near chip stay helpful if user taps Near
       state.referenceCoords = item.locKind === "town"
         ? (TOWN_COORDS[item.town] || DISTRICT_COORDS[item.district] || null)
         : (DISTRICT_COORDS[item.district] || null);
@@ -1150,40 +1167,6 @@
     if (discovery) discovery.scrollIntoView({ behavior: "smooth" });
   }
 
-  function renderDishSelectorChips() {
-    const wrap = document.getElementById("dishSelectorChips");
-    if (!wrap) return;
-
-    const mood = getTimeMoodConfig();
-    const ordered = DISH_EXPLORER_CATEGORIES.slice().sort(function (a, b) {
-      if (a.id === "all") return -1;
-      if (b.id === "all") return 1;
-      if (a.id === mood.defaultCategory) return -1;
-      if (b.id === mood.defaultCategory) return 1;
-      return 0;
-    });
-
-    wrap.innerHTML = ordered.map(function (cat) {
-      const active = state.selectedDishCategory === cat.id ? "active" : "";
-      return (
-        "<button type='button' class='dish-select-chip " + active + "' data-dish-cat='" + escapeHtml(cat.id) + "'>" +
-          lucideIcon(cat.icon, "icon-xs") +
-          "<span>" + escapeHtml(cat.label) + "</span>" +
-        "</button>"
-      );
-    }).join("");
-
-    wrap.querySelectorAll(".dish-select-chip").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.selectedDishCategory = btn.getAttribute("data-dish-cat") || "all";
-        renderDishSelectorChips();
-        renderDiscovery();
-        trackGA4Event("select_dish_category", { category: state.selectedDishCategory });
-      });
-    });
-    refreshIcons();
-  }
-
   function getActiveLocationShortLabel() {
     if (state.locationMode === "gps") return "GPS";
     if (state.locationMode === "town" && state.selectedTown) return state.selectedTown;
@@ -1191,39 +1174,11 @@
     return "";
   }
 
-  function getActiveLocationFullLabel() {
-    if (state.locationMode === "gps") return "Your Current GPS Location";
-    if (state.locationMode === "town" && state.selectedTown) {
-      return state.selectedTown + ", " + state.selectedDistrict + " District";
-    }
-    if (state.locationMode === "district" && state.selectedDistrict) {
-      return state.selectedDistrict + " District (All Towns)";
-    }
-    return "All 25 Districts across Sri Lanka";
-  }
-
   function updateLocationUI() {
-    const panel = document.getElementById("modeSelectorPanel");
-    const badge = document.getElementById("locationStepBadge");
-    const note = document.getElementById("modeLocationNote");
-    const inlineBtn = document.getElementById("openNearFromModeBtn");
     const gpsBtn = document.getElementById("gpsBtn");
     const hasLoc = state.locationMode !== "all";
     const shortLabel = getActiveLocationShortLabel();
 
-    if (panel) panel.classList.toggle("location-ready", hasLoc);
-
-    if (badge) {
-      badge.innerHTML = hasLoc
-        ? lucideIcon("check-circle-2", "icon-xs") + "<span>Location Active • Browse Mode</span>"
-        : lucideIcon("compass", "icon-xs") + "<span>Browse by Mode</span>";
-    }
-    if (note) {
-      note.textContent = "Currently browsing: " + getActiveLocationFullLabel();
-    }
-    if (inlineBtn) {
-      inlineBtn.innerHTML = lucideIcon("map-pin", "icon-xs") + "<span>" + (shortLabel ? "Near: " + escapeHtml(shortLabel) : "Near") + "</span>";
-    }
     if (gpsBtn) {
       gpsBtn.classList.toggle("active", state.locationMode === "gps");
     }
@@ -1236,32 +1191,12 @@
       }
     });
 
+    ["clearNearRestChip", "clearNearDishChip"].forEach(function (id) {
+      const btn = document.getElementById(id);
+      if (btn) btn.hidden = !hasLoc;
+    });
+
     refreshIcons();
-  }
-
-  function setExploreMode(mode, shouldScroll) {
-    state.exploreMode = mode === "dishes" ? "dishes" : "restaurants";
-
-    const restBtn = document.getElementById("modeRestaurantsBtn");
-    const dishBtn = document.getElementById("modeDishesBtn");
-    if (restBtn) {
-      const active = state.exploreMode === "restaurants";
-      restBtn.classList.toggle("active", active);
-      restBtn.setAttribute("aria-selected", String(active));
-    }
-    if (dishBtn) {
-      const active = state.exploreMode === "dishes";
-      dishBtn.classList.toggle("active", active);
-      dishBtn.setAttribute("aria-selected", String(active));
-    }
-
-    renderDiscovery();
-    trackGA4Event("switch_explore_mode", { mode: state.exploreMode });
-
-    if (shouldScroll) {
-      const sec = document.getElementById("discoverySection");
-      if (sec) sec.scrollIntoView({ behavior: "smooth" });
-    }
   }
 
   /* =========================================================
@@ -1297,7 +1232,6 @@
     const q = String(rawQuery || "").trim();
     const districts = Object.keys(SRI_LANKA_LOCATIONS).sort();
 
-    // When NOT typing: show ONLY the 25 Districts list
     if (!q) {
       if (hint) {
         hint.textContent = "Showing all 25 districts — start typing to also match towns & cities.";
@@ -1319,7 +1253,6 @@
       return;
     }
 
-    // When typing: match BOTH District names and smaller Town/City names (with fuzzy/phonetic matching)
     const matches = [];
     districts.forEach(function (district) {
       const dScore = scoreMatch(q, district);
@@ -1433,8 +1366,12 @@
     state.selectedDistrict = "";
     state.selectedTown = "";
     state.referenceCoords = null;
-    if (state.activeFilter === "nearest") state.activeFilter = "all";
-    if (state.activeDishFilter === "nearest") state.activeDishFilter = "all";
+    if (state.activeFilter === "nearest") {
+      state.activeFilter = state.keyword.trim() ? "all" : "most_viewed";
+    }
+    if (state.activeDishFilter === "nearest") {
+      state.activeDishFilter = "all";
+    }
 
     const gpsStatus = document.getElementById("gpsStatusText");
     if (gpsStatus) gpsStatus.textContent = "";
@@ -1443,7 +1380,7 @@
     updateLocationUI();
     closeNearModal();
     renderDiscovery();
-    if (!silent) showToast("Location cleared — showing all 25 districts.");
+    if (!silent) showToast("Near filter cleared.");
   }
 
   function requestUserLocation() {
@@ -1608,13 +1545,10 @@
     return filtered;
   }
 
-  function collectDishItems(shopsList, keywordQuery, categoryFilter) {
+  function collectDishItems(shopsList, keywordQuery) {
     const items = [];
     shopsList.forEach(function (shop) {
       (shop.menu || []).forEach(function (dish) {
-        if (categoryFilter && categoryFilter !== "all" && dish.category !== categoryFilter) {
-          return;
-        }
         if (keywordQuery) {
           const matchScore = Math.max(
             scoreMatch(keywordQuery, dish.name),
@@ -1746,7 +1680,6 @@
     const summaryEl = document.getElementById("activeLocationSummary");
     const resetBtn = document.getElementById("resetAllFiltersBtn");
     const unifiedTabs = document.getElementById("unifiedSearchTabs");
-    const dishBar = document.getElementById("dishExplorerBar");
     const restFilterRow = document.getElementById("restaurantFilterRow");
     const dishFilterRow = document.getElementById("dishFilterRow");
     if (!grid || !empty) return;
@@ -1757,22 +1690,15 @@
     const scopedShops = scoped.shops;
     const scopeNote = scoped.scopeNote;
 
-    const hasFilters = Boolean(
-      state.locationMode !== "all" ||
-      isSearching ||
-      state.activeFilter !== "all" ||
-      state.activeDishFilter !== "all" ||
-      state.selectedDishCategory !== "all"
-    );
-    if (resetBtn) resetBtn.hidden = !hasFilters;
+    const isDefaultInitialState = !isSearching && state.locationMode === "all" && state.activeFilter === "most_viewed";
+    if (resetBtn) resetBtn.hidden = isDefaultInitialState;
 
-    // 1. Search-First Unified Smart Search (Food, Restaurant, or City/Town)
+    // 1. Unified Smart Search Results (Food, Restaurant, or City/Town)
     if (isSearching) {
       if (unifiedTabs) unifiedTabs.hidden = false;
-      if (dishBar) dishBar.hidden = true;
 
       const matchingShops = applyRestaurantFilters(scopedShops, q);
-      const matchingDishes = collectDishItems(scopedShops, q, "all");
+      const matchingDishes = collectDishItems(scopedShops, q);
 
       const cAll = document.getElementById("countAllMatches");
       const cDish = document.getElementById("countDishMatches");
@@ -1826,50 +1752,28 @@
       return;
     }
 
-    // 2. Non-search Exploration Mode (Restaurants vs Food / Dish)
+    // 2. Non-search View: Default Initial State shows ONLY the Most-Viewed Restaurant(s)
     if (unifiedTabs) unifiedTabs.hidden = true;
-
-    if (state.exploreMode === "dishes") {
-      if (dishBar) dishBar.hidden = false;
-      if (restFilterRow) restFilterRow.hidden = true;
-      if (dishFilterRow) dishFilterRow.hidden = false;
-
-      const dishEntries = collectDishItems(scopedShops, "", state.selectedDishCategory);
-
-      if (countEl) {
-        countEl.textContent = dishEntries.length + (dishEntries.length === 1 ? " dish found" : " dishes found");
-      }
-      if (summaryEl) {
-        const catText = state.selectedDishCategory === "all" ? "All Sri Lankan Dishes" : state.selectedDishCategory;
-        summaryEl.textContent = "Exploring " + catText + " " + scopeNote;
-      }
-
-      if (dishEntries.length === 0) {
-        grid.innerHTML = "";
-        empty.hidden = false;
-        refreshIcons();
-        return;
-      }
-
-      empty.hidden = true;
-      grid.innerHTML = dishEntries.map(renderDishCardHtml).join("");
-      bindImageFallbacks(grid);
-      bindGridCardEvents(grid);
-      refreshIcons();
-      return;
-    }
-
-    // Default: Explore by Restaurant / Hotel
-    if (dishBar) dishBar.hidden = true;
     if (restFilterRow) restFilterRow.hidden = false;
     if (dishFilterRow) dishFilterRow.hidden = true;
 
-    const list = applyRestaurantFilters(scopedShops, "");
-    if (countEl) {
-      countEl.textContent = list.length + (list.length === 1 ? " restaurant found" : " restaurants found");
-    }
-    if (summaryEl) {
-      summaryEl.textContent = "Showing restaurants " + scopeNote;
+    let list = applyRestaurantFilters(scopedShops, "");
+
+    if (isDefaultInitialState) {
+      list = list.slice(0, DEFAULT_MOST_VIEWED_LIMIT);
+      if (countEl) {
+        countEl.textContent = "Top " + list.length + " Most-Viewed Restaurants";
+      }
+      if (summaryEl) {
+        summaryEl.textContent = "Showing the most-viewed spots across Sri Lanka — search above or tap All Spots to see all.";
+      }
+    } else {
+      if (countEl) {
+        countEl.textContent = list.length + (list.length === 1 ? " restaurant found" : " restaurants found");
+      }
+      if (summaryEl) {
+        summaryEl.textContent = "Showing restaurants " + scopeNote;
+      }
     }
 
     if (list.length === 0) {
@@ -2043,16 +1947,14 @@
 
   function resetAllFilters() {
     state.keyword = "";
-    state.selectedDishCategory = "all";
     state.searchTab = "all";
-    state.activeFilter = "all";
+    state.activeFilter = "most_viewed";
     state.activeDishFilter = "all";
 
     const kInput = document.getElementById("keywordSearch");
     if (kInput) kInput.value = "";
     updateClearKeywordBtn();
     closeSearchSuggestions();
-    renderDishSelectorChips();
     clearNearLocation(true);
     setUnifiedSearchTab("all");
   }
@@ -2131,17 +2033,15 @@
       }
     });
 
-    const modeRestBtn = document.getElementById("modeRestaurantsBtn");
-    const modeDishBtn = document.getElementById("modeDishesBtn");
-    if (modeRestBtn) modeRestBtn.addEventListener("click", function () { setExploreMode("restaurants", true); });
-    if (modeDishBtn) modeDishBtn.addEventListener("click", function () { setExploreMode("dishes", true); });
-
-    const openNearModeBtn = document.getElementById("openNearFromModeBtn");
-    if (openNearModeBtn) openNearModeBtn.addEventListener("click", openNearModal);
-
     document.querySelectorAll(".unified-tab").forEach(function (tab) {
       tab.addEventListener("click", function () {
         setUnifiedSearchTab(tab.getAttribute("data-search-tab") || "all");
+      });
+    });
+
+    document.querySelectorAll(".view-mode-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setViewMode(btn.getAttribute("data-view-mode"));
       });
     });
 
@@ -2167,7 +2067,16 @@
       });
     });
 
-    // Near Modal & Combined District/Town Searchable Combobox
+    ["clearNearRestChip", "clearNearDishChip"].forEach(function (id) {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          clearNearLocation(false);
+        });
+      }
+    });
+
     const nearModal = document.getElementById("nearModal");
     const closeNearBtn = document.getElementById("closeNearModal");
     const gpsBtn = document.getElementById("gpsBtn");
@@ -2230,10 +2139,11 @@
     state.shops = SAMPLE_RESTAURANTS.map(function (s) { return Object.assign({}, s); });
     loadSessionViews();
     initTheme();
+    initViewMode();
     initHeaderScrollAndDrawer();
     bindImageFallbacks(document);
     applyTimeOfDayContext();
-    renderDishSelectorChips();
+    syncFilterChipActiveStates();
     updateLocationUI();
     bindGlobalEvents();
     renderDiscovery();

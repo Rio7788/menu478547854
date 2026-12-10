@@ -47,10 +47,17 @@
   </header>
 
   <main id="top">
-    <!-- 1. Top Hero Section (First Fold — Frameless / Free-Placed Food Photo) -->
+    <!-- 1. Top Hero Section (Full-Width Time-of-Day Background Image + Dark Overlay) -->
     <section class="hero-section" aria-label="Hero Showcase">
       <div class="hero-chalk-bg" aria-hidden="true"></div>
-      <div class="hero-vignette" aria-hidden="true"></div>
+      <img
+        id="heroBgImage"
+        src="./assets/images/hero-evening-night.jpg"
+        alt=""
+        class="hero-bg-image"
+        aria-hidden="true"
+      />
+      <div class="hero-dark-overlay" aria-hidden="true"></div>
 
       <div class="container hero-container">
         <div class="hero-content-col">
@@ -87,18 +94,6 @@
             </div>
           </div>
         </div>
-
-        <div class="hero-photo-col">
-          <div class="hero-photo-free">
-            <img
-              src="./assets/images/hero-food.jpg"
-              alt="Appetizing Sri Lankan plates, kottu, and spices"
-              class="hero-food-img"
-              data-remote-fallback="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1050&q=85"
-              data-svg-title="Sri Lankan Plates & Kottu"
-            />
-          </div>
-        </div>
       </div>
     </section>
 
@@ -108,7 +103,7 @@
       <div class="search-section-overlay" aria-hidden="true"></div>
 
       <div class="container location-search-container">
-        <!-- A. Search-First Unified Smart Search Bar with Live Autocomplete -->
+        <!-- Search-First Unified Smart Search Bar with Live Autocomplete -->
         <div class="search-first-panel">
           <span id="timeMoodPill" class="time-mood-pill">
             <i data-lucide="moon" class="icon icon-xs" aria-hidden="true"></i>
@@ -146,52 +141,10 @@
 
           <div id="timeMoodTags" class="quick-cravings" aria-label="Time-aware dish and place suggestions"></div>
         </div>
-
-        <!-- B. Exploration Mode Selector -->
-        <div id="modeSelectorPanel" class="mode-selector-panel glass-surface">
-          <div class="mode-header">
-            <div>
-              <span id="locationStepBadge" class="step-status-pill">
-                <i data-lucide="compass" class="icon icon-xs" aria-hidden="true"></i>
-                <span>Browse by Mode</span>
-              </span>
-              <h3 class="mode-title">What would you like to explore by?</h3>
-            </div>
-            <div class="mode-location-bar">
-              <p id="modeLocationNote" class="mode-location-note">Currently browsing: All 25 Districts across Sri Lanka</p>
-              <button type="button" id="openNearFromModeBtn" class="btn btn-glass btn-sm near-trigger-inline">
-                <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
-                <span>Near</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="mode-options-grid" role="tablist" aria-label="Explore Mode">
-            <button type="button" id="modeRestaurantsBtn" class="mode-card active" role="tab" aria-selected="true" data-mode="restaurants">
-              <span class="mode-icon" aria-hidden="true">
-                <i data-lucide="store" class="icon icon-lg"></i>
-              </span>
-              <span class="mode-copy">
-                <strong>Explore by Restaurant / Hotel</strong>
-                <small>Browse kitchens with hours, Google ratings, Maps &amp; full menus</small>
-              </span>
-            </button>
-
-            <button type="button" id="modeDishesBtn" class="mode-card" role="tab" aria-selected="false" data-mode="dishes">
-              <span class="mode-icon" aria-hidden="true">
-                <i data-lucide="utensils-crossed" class="icon icon-lg"></i>
-              </span>
-              <span class="mode-copy">
-                <strong>Explore by Food / Dish</strong>
-                <small>Pick a craving (Kottu, Rice &amp; Curry, Crab) &amp; compare Normal/Full LKR</small>
-              </span>
-            </button>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- 3. Dynamic Discovery Section (Restaurants OR Dishes OR Unified Search Results) -->
+    <!-- 3. Dynamic Discovery Section (Restaurants & Unified Search Results) -->
     <section id="discoverySection" class="discovery-section">
       <div class="container">
         <!-- Unified Search Switcher Tabs (Visible when searching) -->
@@ -203,30 +156,24 @@
           </div>
         </div>
 
-        <!-- Dish Selector Chips (Visible in Explore by Food / Dish Mode) -->
-        <div id="dishExplorerBar" class="dish-explorer-bar glass-surface" hidden>
-          <div class="dish-explorer-top">
-            <div>
-              <strong class="dish-bar-title">Pick a Sri Lankan Dish or Meal Mood</strong>
-              <span id="dishTimeContextLabel" class="dish-time-note"></span>
-            </div>
-          </div>
-          <div id="dishSelectorChips" class="filter-row" role="group" aria-label="Dish category selector"></div>
-        </div>
-
-        <!-- Practical Filter Pills (With "Near" Location Filter) -->
+        <!-- Practical Filter Pills (With "Near" Location Filter & Clear "×" Button) -->
         <div class="filter-toolbar glass-surface">
           <div id="restaurantFilterRow" class="filter-row" role="group" aria-label="Restaurant Filters">
-            <button type="button" class="filter-chip active" data-filter="all">All Spots</button>
-            <button type="button" id="nearRestaurantChip" class="filter-chip near-filter-chip" data-filter="nearest">
-              <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
-              <span class="near-chip-label">Near</span>
-            </button>
+            <button type="button" class="filter-chip" data-filter="all">All Spots</button>
+            <div class="near-chip-group">
+              <button type="button" id="nearRestaurantChip" class="filter-chip near-filter-chip" data-filter="nearest">
+                <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
+                <span class="near-chip-label">Near</span>
+              </button>
+              <button type="button" id="clearNearRestChip" class="near-clear-chip-btn" hidden aria-label="Clear Near location filter" title="Clear Near filter">
+                <i data-lucide="x" class="icon icon-xs" aria-hidden="true"></i>
+              </button>
+            </div>
             <button type="button" class="filter-chip" data-filter="budget">
               <i data-lucide="wallet" class="icon icon-xs" aria-hidden="true"></i>
               <span>Budget-Friendly</span>
             </button>
-            <button type="button" class="filter-chip" data-filter="most_viewed">
+            <button type="button" class="filter-chip active" data-filter="most_viewed">
               <i data-lucide="flame" class="icon icon-xs" aria-hidden="true"></i>
               <span>Most Viewed</span>
             </button>
@@ -238,10 +185,15 @@
 
           <div id="dishFilterRow" class="filter-row" role="group" aria-label="Dish Filters" hidden>
             <button type="button" class="dish-filter-chip active" data-dish-filter="all">All Dishes</button>
-            <button type="button" id="nearDishChip" class="dish-filter-chip near-filter-chip" data-dish-filter="nearest">
-              <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
-              <span class="near-chip-label">Near</span>
-            </button>
+            <div class="near-chip-group">
+              <button type="button" id="nearDishChip" class="dish-filter-chip near-filter-chip" data-dish-filter="nearest">
+                <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
+                <span class="near-chip-label">Near</span>
+              </button>
+              <button type="button" id="clearNearDishChip" class="near-clear-chip-btn" hidden aria-label="Clear Near location filter" title="Clear Near filter">
+                <i data-lucide="x" class="icon icon-xs" aria-hidden="true"></i>
+              </button>
+            </div>
             <button type="button" class="dish-filter-chip" data-dish-filter="price_asc">
               <i data-lucide="wallet" class="icon icon-xs" aria-hidden="true"></i>
               <span>Lowest Price / Budget</span>
@@ -255,12 +207,30 @@
           <button type="button" id="resetAllFiltersBtn" class="link-btn" hidden>Reset All</button>
         </div>
 
-        <div class="results-meta">
-          <h2 id="resultsCount" class="results-heading">Showing results</h2>
-          <p id="activeLocationSummary" class="results-sub"></p>
+        <!-- Results Header + 3 Layout View Modes Below Filters -->
+        <div class="results-header-row">
+          <div class="results-meta">
+            <h2 id="resultsCount" class="results-heading">Showing results</h2>
+            <p id="activeLocationSummary" class="results-sub"></p>
+          </div>
+
+          <div class="view-mode-switcher glass-surface" role="group" aria-label="Layout View Mode">
+            <button type="button" class="view-mode-btn" data-view-mode="list" aria-pressed="false" title="List view">
+              <i data-lucide="list" class="icon icon-xs" aria-hidden="true"></i>
+              <span>List</span>
+            </button>
+            <button type="button" class="view-mode-btn" data-view-mode="compact" aria-pressed="false" title="Compact half-size cards">
+              <i data-lucide="grid-3x3" class="icon icon-xs" aria-hidden="true"></i>
+              <span>Compact</span>
+            </button>
+            <button type="button" class="view-mode-btn active" data-view-mode="large" aria-pressed="true" title="Large cards">
+              <i data-lucide="layout-grid" class="icon icon-xs" aria-hidden="true"></i>
+              <span>Large</span>
+            </button>
+          </div>
         </div>
 
-        <div id="discoveryGrid" class="discovery-grid" aria-live="polite"></div>
+        <div id="discoveryGrid" class="discovery-grid view-large" aria-live="polite"></div>
 
         <div id="emptyState" class="empty-state glass-surface" hidden>
           <div class="empty-icon" aria-hidden="true">
