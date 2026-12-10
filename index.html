@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CeylonTable | Island-Wide Restaurant &amp; Food Discovery — Sri Lanka</title>
+  <meta name="description" content="Discover restaurants and local Sri Lankan dishes across all 25 districts with Normal & Full LKR pricing, GPS nearest sorting, ratings, and Google Maps directions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/css/style.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header id="siteHeader" class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="CeylonTable Home">
+        <span class="brand-circle" aria-hidden="true">
+          <i data-lucide="utensils" class="icon icon-md"></i>
+        </span>
+        <span class="brand-name">CeylonTable</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a href="#top" class="nav-link active">Home</a>
+        <a href="#discoverySection" class="nav-link">Restaurants</a>
+        <button type="button" id="navAddShopBtn" class="nav-link nav-btn-link" data-open-owner="login">Add Your Shop</button>
+
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle dark or light theme" title="Toggle Theme">
+          <i data-lucide="sun" class="icon icon-sm theme-icon" aria-hidden="true"></i>
+        </button>
+
+        <button type="button" id="mobileMenuBtn" class="hamburger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </nav>
+    </div>
+
+    <div id="mobileDrawer" class="mobile-drawer" hidden>
+      <a href="#top" class="drawer-link">Home</a>
+      <a href="#locationSearchSection" class="drawer-link">Search</a>
+      <a href="#discoverySection" class="drawer-link">Restaurants</a>
+      <button type="button" id="drawerAddShopBtn" class="drawer-link drawer-cta" data-open-owner="login">Add Your Shop</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. Top Hero Section (First Fold — Frameless / Free-Placed Food Photo) -->
+    <section class="hero-section" aria-label="Hero Showcase">
+      <div class="hero-chalk-bg" aria-hidden="true"></div>
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <div class="container hero-container">
+        <div class="hero-content-col">
+          <h1 class="hero-headline">
+            FIND YOUR NEXT<br />
+            FAVOURITE PLATE.
+          </h1>
+
+          <p class="hero-subtitle">
+            FROM A QUICK KOTTU AFTER WORK TO A SLOW WEEKEND RICE &amp; CURRY, DISCOVER GOOD PLACES TO EAT ALL ACROSS SRI LANKA.
+          </p>
+
+          <div class="hero-cta-wrap">
+            <a href="#locationSearchSection" class="btn-hero-pill">
+              <span>EXPLORE RESTAURANTS</span>
+              <i data-lucide="arrow-down-right" class="icon icon-sm cta-arrow" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <div class="hero-strip" role="list" aria-label="Platform Highlights">
+            <div class="strip-item" role="listitem">
+              <strong>25</strong>
+              <span>DISTRICTS</span>
+            </div>
+            <div class="strip-divider" aria-hidden="true"></div>
+            <div class="strip-item" role="listitem">
+              <strong>ALL</strong>
+              <span>FOOD MOODS</span>
+            </div>
+            <div class="strip-divider" aria-hidden="true"></div>
+            <div class="strip-item" role="listitem">
+              <strong>ONE</strong>
+              <span>EASY SEARCH</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-photo-col">
+          <div class="hero-photo-free">
+            <img
+              src="./assets/images/hero-food.jpg"
+              alt="Appetizing Sri Lankan plates, kottu, and spices"
+              class="hero-food-img"
+              data-remote-fallback="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1050&q=85"
+              data-svg-title="Sri Lankan Plates & Kottu"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Below-Hero Search-First Discovery Controls -->
+    <section id="locationSearchSection" class="location-search-section">
+      <div class="search-section-bg" aria-hidden="true"></div>
+      <div class="search-section-overlay" aria-hidden="true"></div>
+
+      <div class="container location-search-container">
+        <!-- A. Search-First Unified Smart Search Bar with Live Autocomplete -->
+        <div class="search-first-panel">
+          <span id="timeMoodPill" class="time-mood-pill">
+            <i data-lucide="moon" class="icon icon-xs" aria-hidden="true"></i>
+            <span>Night • Dinner &amp; Kottu</span>
+          </span>
+          <h2 class="search-panel-heading">Search food, restaurants, or towns across Sri Lanka</h2>
+          <p id="timeContextSub" class="search-panel-sub">
+            Start typing a dish (Kottu), restaurant name, or town (Badulla, Passara, Ella, Colombo) for instant suggestions.
+          </p>
+
+          <div class="search-autocomplete-wrap" id="searchAutocompleteWrap">
+            <div class="instant-search-box">
+              <span class="search-icon" aria-hidden="true">
+                <i data-lucide="search" class="icon icon-md"></i>
+              </span>
+              <input
+                type="search"
+                id="keywordSearch"
+                class="instant-search-input"
+                placeholder="Search dish (Kottu), restaurant, or town (Badulla, Passara, Ella)..."
+                autocomplete="off"
+                role="combobox"
+                aria-expanded="false"
+                aria-autocomplete="list"
+                aria-controls="searchSuggestions"
+                aria-label="Search food dish, restaurant name, or Sri Lankan city or town"
+              />
+              <button type="button" id="clearKeywordBtn" class="clear-input-btn" hidden aria-label="Clear search">
+                <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <ul id="searchSuggestions" class="search-suggestions-list" role="listbox" aria-label="Live search suggestions" hidden></ul>
+          </div>
+
+          <div id="timeMoodTags" class="quick-cravings" aria-label="Time-aware dish and place suggestions"></div>
+        </div>
+
+        <!-- B. Exploration Mode Selector -->
+        <div id="modeSelectorPanel" class="mode-selector-panel glass-surface">
+          <div class="mode-header">
+            <div>
+              <span id="locationStepBadge" class="step-status-pill">
+                <i data-lucide="compass" class="icon icon-xs" aria-hidden="true"></i>
+                <span>Browse by Mode</span>
+              </span>
+              <h3 class="mode-title">What would you like to explore by?</h3>
+            </div>
+            <div class="mode-location-bar">
+              <p id="modeLocationNote" class="mode-location-note">Currently browsing: All 25 Districts across Sri Lanka</p>
+              <button type="button" id="openNearFromModeBtn" class="btn btn-glass btn-sm near-trigger-inline">
+                <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
+                <span>Near</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mode-options-grid" role="tablist" aria-label="Explore Mode">
+            <button type="button" id="modeRestaurantsBtn" class="mode-card active" role="tab" aria-selected="true" data-mode="restaurants">
+              <span class="mode-icon" aria-hidden="true">
+                <i data-lucide="store" class="icon icon-lg"></i>
+              </span>
+              <span class="mode-copy">
+                <strong>Explore by Restaurant / Hotel</strong>
+                <small>Browse kitchens with hours, Google ratings, Maps &amp; full menus</small>
+              </span>
+            </button>
+
+            <button type="button" id="modeDishesBtn" class="mode-card" role="tab" aria-selected="false" data-mode="dishes">
+              <span class="mode-icon" aria-hidden="true">
+                <i data-lucide="utensils-crossed" class="icon icon-lg"></i>
+              </span>
+              <span class="mode-copy">
+                <strong>Explore by Food / Dish</strong>
+                <small>Pick a craving (Kottu, Rice &amp; Curry, Crab) &amp; compare Normal/Full LKR</small>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Dynamic Discovery Section (Restaurants OR Dishes OR Unified Search Results) -->
+    <section id="discoverySection" class="discovery-section">
+      <div class="container">
+        <!-- Unified Search Switcher Tabs (Visible when searching) -->
+        <div id="unifiedSearchTabs" class="unified-tabs glass-surface" hidden>
+          <div class="unified-tab-row" role="tablist" aria-label="Unified Search Result Types">
+            <button type="button" class="unified-tab active" data-search-tab="all" role="tab" aria-selected="true">All Matches (<span id="countAllMatches">0</span>)</button>
+            <button type="button" class="unified-tab" data-search-tab="dishes" role="tab" aria-selected="false">Dishes (<span id="countDishMatches">0</span>)</button>
+            <button type="button" class="unified-tab" data-search-tab="restaurants" role="tab" aria-selected="false">Restaurants (<span id="countShopMatches">0</span>)</button>
+          </div>
+        </div>
+
+        <!-- Dish Selector Chips (Visible in Explore by Food / Dish Mode) -->
+        <div id="dishExplorerBar" class="dish-explorer-bar glass-surface" hidden>
+          <div class="dish-explorer-top">
+            <div>
+              <strong class="dish-bar-title">Pick a Sri Lankan Dish or Meal Mood</strong>
+              <span id="dishTimeContextLabel" class="dish-time-note"></span>
+            </div>
+          </div>
+          <div id="dishSelectorChips" class="filter-row" role="group" aria-label="Dish category selector"></div>
+        </div>
+
+        <!-- Practical Filter Pills (With "Near" Location Filter) -->
+        <div class="filter-toolbar glass-surface">
+          <div id="restaurantFilterRow" class="filter-row" role="group" aria-label="Restaurant Filters">
+            <button type="button" class="filter-chip active" data-filter="all">All Spots</button>
+            <button type="button" id="nearRestaurantChip" class="filter-chip near-filter-chip" data-filter="nearest">
+              <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
+              <span class="near-chip-label">Near</span>
+            </button>
+            <button type="button" class="filter-chip" data-filter="budget">
+              <i data-lucide="wallet" class="icon icon-xs" aria-hidden="true"></i>
+              <span>Budget-Friendly</span>
+            </button>
+            <button type="button" class="filter-chip" data-filter="most_viewed">
+              <i data-lucide="flame" class="icon icon-xs" aria-hidden="true"></i>
+              <span>Most Viewed</span>
+            </button>
+            <button type="button" class="filter-chip" data-filter="top_rated">
+              <i data-lucide="star" class="icon icon-xs" aria-hidden="true"></i>
+              <span>Top Rated</span>
+            </button>
+          </div>
+
+          <div id="dishFilterRow" class="filter-row" role="group" aria-label="Dish Filters" hidden>
+            <button type="button" class="dish-filter-chip active" data-dish-filter="all">All Dishes</button>
+            <button type="button" id="nearDishChip" class="dish-filter-chip near-filter-chip" data-dish-filter="nearest">
+              <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
+              <span class="near-chip-label">Near</span>
+            </button>
+            <button type="button" class="dish-filter-chip" data-dish-filter="price_asc">
+              <i data-lucide="wallet" class="icon icon-xs" aria-hidden="true"></i>
+              <span>Lowest Price / Budget</span>
+            </button>
+            <button type="button" class="dish-filter-chip" data-dish-filter="top_rated">
+              <i data-lucide="star" class="icon icon-xs" aria-hidden="true"></i>
+              <span>Google Rating</span>
+            </button>
+          </div>
+
+          <button type="button" id="resetAllFiltersBtn" class="link-btn" hidden>Reset All</button>
+        </div>
+
+        <div class="results-meta">
+          <h2 id="resultsCount" class="results-heading">Showing results</h2>
+          <p id="activeLocationSummary" class="results-sub"></p>
+        </div>
+
+        <div id="discoveryGrid" class="discovery-grid" aria-live="polite"></div>
+
+        <div id="emptyState" class="empty-state glass-surface" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <i data-lucide="utensils-crossed" class="icon icon-xl"></i>
+          </div>
+          <h3>No matching spots or dishes found</h3>
+          <p>Try clearing your keyword search, switching back to All Sri Lanka, or listing your shop.</p>
+          <div class="empty-actions">
+            <button type="button" id="emptyResetBtn" class="btn btn-primary">Reset All Filters</button>
+            <button type="button" id="emptyAddShopBtn" class="btn btn-outline" data-open-owner="login">Add Your Shop</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>CEYLONTABLE</strong> — Island-wide restaurant &amp; dish discovery across Sri Lanka's 25 districts.
+        <p class="footer-note">Google Ratings are displayed as a non-binding reference where available. Special &amp; Poya day hours follow Terms &amp; Conditions.</p>
+      </div>
+      <div class="footer-actions">
+        <button type="button" id="footerAddShopBtn" class="link-btn" data-open-owner="login">Shop Owner Portal</button>
+        <span>•</span>
+        <span>GA4 &amp; Session-Guarded Analytics</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- "Near" Location Picker Modal (GPS First + Single Combined Searchable District/Town Combobox) -->
+  <div id="nearModal" class="modal-overlay blur-heavy" role="dialog" aria-modal="true" aria-labelledby="nearModalTitle" hidden>
+    <div class="modal-card-centered modal-near-card glass-panel">
+      <button type="button" id="closeNearModal" class="modal-close-btn" aria-label="Close location picker">
+        <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+      </button>
+
+      <div class="near-modal-body">
+        <div class="near-modal-header">
+          <span class="near-modal-eyebrow">
+            <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
+            <span>Find Spots Near You</span>
+          </span>
+          <h2 id="nearModalTitle">Choose Your Location</h2>
+          <p>Use GPS for exact distance, or pick a Sri Lankan District or Town in one step.</p>
+        </div>
+
+        <button type="button" id="gpsBtn" class="btn btn-gps">
+          <i data-lucide="navigation" class="icon icon-sm" aria-hidden="true"></i>
+          <span>Use My Current GPS Location</span>
+        </button>
+        <p id="gpsStatusText" class="gps-status" aria-live="polite"></p>
+
+        <div class="or-divider" aria-hidden="true">
+          <span>or pick a district or town</span>
+        </div>
+
+        <div class="near-combobox-wrap" id="nearLocationCombobox">
+          <label class="field-label" for="nearLocationSearch">District or Town / City</label>
+          <div class="near-search-input-wrap">
+            <span class="near-search-icon" aria-hidden="true">
+              <i data-lucide="search" class="icon icon-sm"></i>
+            </span>
+            <input
+              type="search"
+              id="nearLocationSearch"
+              class="near-combobox-input"
+              placeholder="Browse 25 districts or type a town (e.g. Ella, Passara)..."
+              autocomplete="off"
+              role="combobox"
+              aria-expanded="true"
+              aria-autocomplete="list"
+              aria-controls="nearLocationOptions"
+            />
+            <button type="button" id="clearNearSearchBtn" class="clear-input-btn" hidden aria-label="Clear location search">
+              <i data-lucide="x" class="icon icon-xs" aria-hidden="true"></i>
+            </button>
+          </div>
+          <p id="nearComboboxHint" class="near-combobox-hint">Showing all 25 districts — start typing to also match towns &amp; cities.</p>
+
+          <ul id="nearLocationOptions" class="near-options-list" role="listbox" aria-label="Sri Lanka Districts and Towns"></ul>
+        </div>
+
+        <div class="near-modal-footer">
+          <button type="button" id="clearNearLocationBtn" class="btn btn-outline btn-sm">
+            <i data-lucide="globe" class="icon icon-xs" aria-hidden="true"></i>
+            <span>Show All Sri Lanka</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Restaurant Menu Drawer / Modal -->
+  <div id="menuModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle" hidden>
+    <div class="modal-sheet modal-sheet-lg glass-panel">
+      <button type="button" id="closeMenuModal" class="modal-close-btn" aria-label="Close restaurant menu">
+        <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+      </button>
+      <div id="menuModalBody" class="modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <!-- Centered Menu Item Card Modal Over Blurred Background -->
+  <div id="itemModal" class="modal-overlay blur-heavy" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle" hidden>
+    <div class="modal-card-centered glass-panel">
+      <button type="button" id="closeItemModal" class="modal-close-btn" aria-label="Close item details">
+        <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+      </button>
+      <div id="itemModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Shop Owner Onboarding, 2-Step Sign Up & Dashboard Modal -->
+  <div id="ownerModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle" hidden>
+    <div class="modal-sheet modal-sheet-md glass-panel">
+      <button type="button" id="closeOwnerModal" class="modal-close-btn" aria-label="Close shop owner portal">
+        <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+      </button>
+      <div id="ownerModalBody" class="modal-scroll-body"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="./assets/js/app.js"></script>
+  <script src="./assets/js/owner.js"></script>
+</body>
+</html>
