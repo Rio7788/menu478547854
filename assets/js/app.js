@@ -28,7 +28,8 @@
     "Trincomalee": ["Trincomalee", "Kinniya", "Kantale", "Mutur", "Nilaveli", "Uppuveli", "Kuchchaveli"],
     "Vavuniya": ["Vavuniya", "Nedunkeni", "Cheddikulam", "Omanthai", "Settikulam", "Puliyankulam"]
   };
-
+  
+  
   const DISTRICT_COORDS = {
     "Ampara": { lat: 7.2975, lng: 81.6820 },
     "Anuradhapura": { lat: 8.3114, lng: 80.4037 },
@@ -71,6 +72,44 @@
     "Unawatuna": { lat: 6.0174, lng: 80.2489 },
     "Hikkaduwa": { lat: 6.1395, lng: 80.1063 }
   };
+
+  const HERO_SHOWCASE_DISHES = [
+    {
+      id: "showcase-kottu",
+      label: "Cheese Kottu",
+      query: "Kottu",
+      image: "./assets/images/menu-kottu.jpg",
+      remoteFallback: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      id: "showcase-rice",
+      label: "Rice & Curry",
+      query: "Rice & Curry",
+      image: "./assets/images/menu-rice.jpg",
+      remoteFallback: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      id: "showcase-hoppers",
+      label: "Egg Hoppers",
+      query: "Hoppers",
+      image: "./assets/images/menu-hoppers.jpg",
+      remoteFallback: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      id: "showcase-crab",
+      label: "Jaffna Crab",
+      query: "Crab",
+      image: "./assets/images/menu-crab.jpg",
+      remoteFallback: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=500&q=80"
+    },
+    {
+      id: "showcase-polroti",
+      label: "Pol Roti",
+      query: "Pol Roti",
+      image: "./assets/images/menu-polroti.jpg",
+      remoteFallback: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=500&q=80"
+    }
+  ];
 
   const SAMPLE_RESTAURANTS = [
     {
@@ -538,6 +577,98 @@
     sessionViewedIds: new Set()
   };
 
+ const TIME_OF_DAY_SHOWCASE_DISHES = {
+    morning: [
+      {
+        alt: "Sri Lankan Milk Rice Kiribath",
+        image: "./assets/images/menu-kiribath.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        alt: "Steamed String Hoppers",
+        image: "./assets/images/menu-stringhoppers.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        alt: "Crispy Sri Lankan Hoppers",
+        image: "./assets/images/menu-hoppers.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        alt: "Coconut Pol Roti",
+        image: "./assets/images/menu-polroti.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        alt: "Ceylon Morning Tea and Coffee",
+        image: "./assets/images/menu-morning-tea.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=500&q=80"
+      }
+    ],
+    lunch: [
+      {
+        alt: "Sri Lankan Rice and Curry",
+        image: "./assets/images/menu-rice.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        alt: "Spiced Biriyani",
+        image: "./assets/images/menu-biriyani.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        alt: "Traditional Lamprais",
+        image: "./assets/images/menu-lamprais.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        alt: "Wok Tossed Fried Rice",
+        image: "./assets/images/menu-friedrice.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        alt: "Pol Sambol and Curry Dish",
+        image: "./assets/images/menu-curry.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1574484284002-952d92456975?auto=format&fit=crop&w=500&q=80"
+      }
+    ],
+    evening: [
+      {
+        alt: "Hot Sri Lankan Kottu",
+        image: "./assets/images/menu-kottu.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        alt: "Crispy Egg Hoppers",
+        image: "./assets/images/menu-egghoppers.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        alt: "Evening Biriyani",
+        image: "./assets/images/menu-biriyani.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        alt: "String Hoppers and Parotta",
+        image: "./assets/images/menu-parotta.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=500&q=80"
+      },
+      {
+        alt: "Samosas and Short Eats",
+        image: "./assets/images/menu-snacks.jpg",
+        remoteFallback: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=500&q=80"
+      }
+    ]
+  };
+
+  const showcaseState = {
+    mobileOffsetX: 0,
+    mobileSetWidth: 0,
+    orbitAngle: Math.PI,
+    lastFrameTs: 0,
+    rafId: null
+  };
+
   function lucideIcon(name, extraClass) {
     return "<i data-lucide='" + escapeHtml(name) + "' class='icon " + escapeHtml(extraClass || "icon-xs") + "' aria-hidden='true'></i>";
   }
@@ -589,10 +720,6 @@
     return "Rs. " + Number(amount || 0).toLocaleString("en-LK");
   }
 
-  /* =========================================================
-     Fuzzy, Prefix, Phonetic & Multilingual (Sinhala) Matching Engine
-     Supports "bado" -> Badulla, "kott" -> Kottu, "පොල් රොටි" -> Pol Roti
-     ========================================================= */
   function phoneticKey(str) {
     return String(str || "")
       .toLowerCase()
@@ -785,6 +912,23 @@
     }, 3400);
   }
 
+  function scrollToSearchSection(shouldFocus) {
+    const searchSec = document.getElementById("searchSection");
+    const kInput = document.getElementById("keywordSearch");
+    if (searchSec) {
+      searchSec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    if (shouldFocus && kInput) {
+      setTimeout(function () {
+        try {
+          kInput.focus({ preventScroll: true });
+        } catch (e) {
+          kInput.focus();
+        }
+      }, 420);
+    }
+  }
+
   function initHeaderScrollAndDrawer() {
     const header = document.getElementById("siteHeader");
     const mobileBtn = document.getElementById("mobileMenuBtn");
@@ -803,9 +947,13 @@
         mobileBtn.setAttribute("aria-expanded", String(willShow));
       });
       drawer.querySelectorAll("a.drawer-link").forEach(function (a) {
-        a.addEventListener("click", function () {
+        a.addEventListener("click", function (e) {
           drawer.hidden = true;
           mobileBtn.setAttribute("aria-expanded", "false");
+          if (a.getAttribute("href") === "#searchSection") {
+            e.preventDefault();
+            scrollToSearchSection(true);
+          }
         });
       });
     }
@@ -871,8 +1019,9 @@
     const hour = new Date().getHours();
     if (hour >= 5 && hour < 11) {
       return {
+        period: "morning",
         icon: "sunrise",
-        pill: "Morning • Breakfast & Kiribath",
+        pill: "Morning • Kiribath, Hoppers & Pol Roti",
         tags: ["Hoppers", "Pol Roti", "Kiribath", "Ella"],
         heroBg: "./assets/images/hero-morning.jpg",
         heroBgFallback: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=1600&q=85"
@@ -880,8 +1029,9 @@
     }
     if (hour >= 11 && hour < 16) {
       return {
+        period: "lunch",
         icon: "sun",
-        pill: "Afternoon • Lunch & Rice & Curry",
+        pill: "Lunch • Rice & Curry, Biriyani & Lamprais",
         tags: ["Rice & Curry", "Biriyani", "Passara", "Kandy"],
         heroBg: "./assets/images/hero-afternoon.jpg",
         heroBgFallback: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=1600&q=85"
@@ -889,16 +1039,18 @@
     }
     if (hour >= 16 && hour < 19) {
       return {
-        icon: "coffee",
-        pill: "Evening • Snacks & Ceylon Tea",
+        period: "evening",
+        icon: "clock",
+        pill: "Evening • Kottu, Hoppers & Ceylon Tea",
         tags: ["Pol Roti", "Tea", "Ella", "Galle"],
         heroBg: "./assets/images/hero-evening-night.jpg",
         heroBgFallback: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=85"
       };
     }
     return {
+      period: "evening",
       icon: "moon",
-      pill: "Night • Dinner & Hot Kottu",
+      pill: "Night • Kottu, Biriyani & Short Eats",
       tags: ["Kottu", "Biriyani", "Badulla", "Colombo"],
       heroBg: "./assets/images/hero-evening-night.jpg",
       heroBgFallback: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=85"
@@ -944,12 +1096,180 @@
           updateClearKeywordBtn();
           closeSearchSuggestions();
           setUnifiedSearchTab("all");
-          const discovery = document.getElementById("discoverySection");
-          if (discovery) discovery.scrollIntoView({ behavior: "smooth" });
+          scrollToSearchSection(false);
         });
       });
     }
     refreshIcons();
+  }
+
+  /* =========================================================
+     Pure Circular Time-of-Day Food Showcases (Decorative Only)
+     No Text Labels, No Click-to-Search, Strictly 1:1 Circles
+     ========================================================= */
+  function buildShowcaseDishHtml(dish) {
+    return (
+      "<div class='showcase-dish'>" +
+        "<div class='showcase-dish-circle'>" +
+          "<span class='dish-orbit-ring'></span>" +
+          "<img class='showcase-dish-img' src='" + escapeHtml(dish.image) + "' alt='" + escapeHtml(dish.alt) + "' data-remote-fallback='" + escapeHtml(dish.remoteFallback) + "' data-svg-title='" + escapeHtml(dish.alt) + "' />" +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function updateMobileShowcaseGeometry(itemsPerSet) {
+    const track = document.getElementById("heroMobileTrack");
+    if (!track) return;
+    const total = track.children.length;
+    if (total <= itemsPerSet) {
+      showcaseState.mobileSetWidth = track.scrollWidth;
+      return;
+    }
+    const sets = total / itemsPerSet;
+    showcaseState.mobileSetWidth = track.scrollWidth / sets;
+    if (showcaseState.mobileOffsetX === 0 && showcaseState.mobileSetWidth > 0) {
+      showcaseState.mobileOffsetX = -showcaseState.mobileSetWidth;
+    }
+  }
+
+  function updateMobileLoopFrame(dt, reducedMotion) {
+    const box = document.getElementById("heroMobileShowcase");
+    const track = document.getElementById("heroMobileTrack");
+    if (!box || !track || window.innerWidth >= 920) return;
+
+    const children = Array.from(track.children);
+    if (children.length === 0) return;
+
+    if (!reducedMotion && showcaseState.mobileSetWidth > 0) {
+      showcaseState.mobileOffsetX -= 34 * dt;
+      const setW = showcaseState.mobileSetWidth;
+      while (showcaseState.mobileOffsetX <= -2 * setW) showcaseState.mobileOffsetX += setW;
+      while (showcaseState.mobileOffsetX > -setW) showcaseState.mobileOffsetX -= setW;
+
+      track.style.transform = "translate3d(" + showcaseState.mobileOffsetX.toFixed(2) + "px, 0, 0)";
+    }
+
+    const boxRect = box.getBoundingClientRect();
+    const centerX = boxRect.left + boxRect.width / 2;
+    let closestIdx = 0;
+    let minDist = Infinity;
+
+    for (let i = 0; i < children.length; i++) {
+      const rect = children[i].getBoundingClientRect();
+      const itemCenter = rect.left + rect.width / 2;
+      const dist = Math.abs(itemCenter - centerX);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = i;
+      }
+    }
+
+    for (let i = 0; i < children.length; i++) {
+      children[i].classList.toggle("is-focused", i === closestIdx);
+    }
+  }
+
+  function updateDesktopOrbitFrame(dt, reducedMotion) {
+    const orbitEl = document.getElementById("heroDesktopOrbit");
+    const itemsWrap = document.getElementById("heroOrbitItems");
+    if (!orbitEl || !itemsWrap || window.innerWidth < 920) return;
+
+    const children = Array.from(itemsWrap.children);
+    if (children.length === 0) return;
+
+    if (!reducedMotion) {
+      showcaseState.orbitAngle += 0.2 * dt;
+    }
+
+    const size = orbitEl.offsetWidth || 480;
+    const cx = size / 2;
+    const cy = size / 2;
+    const radius = size / 2;
+    const step = (Math.PI * 2) / children.length;
+
+    let closestIdx = 0;
+    let smallestDiff = Infinity;
+
+    for (let i = 0; i < children.length; i++) {
+      const angle = showcaseState.orbitAngle + i * step;
+      const x = cx + radius * Math.cos(angle);
+      const y = cy + radius * Math.sin(angle);
+
+      // Orbit around circular track and counter-rotate (-angle) to keep food strictly upright
+      const deg = (angle * 180) / Math.PI;
+      children[i].style.transform =
+        "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) rotate(" + deg.toFixed(2) + "deg)";
+      const circleEl = children[i].querySelector(".showcase-dish-circle");
+      if (circleEl) {
+        const focusScale = children[i].classList.contains("is-focused") ? 1.15 : 1;
+        circleEl.style.transform = "rotate(" + (-deg).toFixed(2) + "deg) scale(" + focusScale + ")";
+      }
+
+      // Focal point is at 9 o'clock (angle = Math.PI, facing hero text)
+      const diff = Math.abs(Math.atan2(Math.sin(angle - Math.PI), Math.cos(angle - Math.PI)));
+      if (diff < smallestDiff) {
+        smallestDiff = diff;
+        closestIdx = i;
+      }
+    }
+
+    for (let i = 0; i < children.length; i++) {
+      children[i].classList.toggle("is-focused", i === closestIdx);
+    }
+  }
+
+  function initHeroShowcase() {
+    const mobileTrack = document.getElementById("heroMobileTrack");
+    const orbitItems = document.getElementById("heroOrbitItems");
+    if (!mobileTrack && !orbitItems) return;
+
+    const mood = getTimeMoodConfig();
+    const activeDishes = TIME_OF_DAY_SHOWCASE_DISHES[mood.period] || TIME_OF_DAY_SHOWCASE_DISHES.evening;
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let reducedMotion = motionQuery.matches;
+
+    if (mobileTrack) {
+      const sets = reducedMotion ? [activeDishes] : [activeDishes, activeDishes, activeDishes];
+      mobileTrack.innerHTML = sets.map(function (group) {
+        return group.map(buildShowcaseDishHtml).join("");
+      }).join("");
+      bindImageFallbacks(mobileTrack);
+
+      if (reducedMotion && mobileTrack.children[2]) {
+        mobileTrack.children[2].classList.add("is-focused");
+      }
+    }
+
+    if (orbitItems) {
+      orbitItems.innerHTML = activeDishes.map(buildShowcaseDishHtml).join("");
+      bindImageFallbacks(orbitItems);
+    }
+
+    updateMobileShowcaseGeometry(activeDishes.length);
+    window.addEventListener("resize", function () {
+      updateMobileShowcaseGeometry(activeDishes.length);
+    }, { passive: true });
+
+    if (typeof motionQuery.addEventListener === "function") {
+      motionQuery.addEventListener("change", function (e) {
+        reducedMotion = e.matches;
+      });
+    }
+
+    function tick(ts) {
+      if (!showcaseState.lastFrameTs) showcaseState.lastFrameTs = ts;
+      const dt = Math.min((ts - showcaseState.lastFrameTs) / 1000, 0.05);
+      showcaseState.lastFrameTs = ts;
+
+      updateMobileLoopFrame(dt, reducedMotion);
+      updateDesktopOrbitFrame(dt, reducedMotion);
+
+      showcaseState.rafId = window.requestAnimationFrame(tick);
+    }
+
+    showcaseState.rafId = window.requestAnimationFrame(tick);
   }
 
   /* =========================================================
@@ -1045,7 +1365,6 @@
     catalog.forEach(function (item) {
       const s = scoreMatch(q, item.title, item.aliases);
       if (s > 0) {
-        // Prioritize Dishes first on close ties, then Locations/Restaurants
         const priorityBoost = item.type === "dish" ? 5 : (item.locKind === "district" ? 2 : 0);
         scored.push({ item: item, score: s + priorityBoost });
       }
@@ -1179,8 +1498,7 @@
       trackGA4Event("select_autocomplete_restaurant", { value: item.value });
     }
 
-    const discovery = document.getElementById("discoverySection");
-    if (discovery) discovery.scrollIntoView({ behavior: "smooth" });
+    scrollToSearchSection(false);
   }
 
   function getActiveLocationShortLabel() {
@@ -1974,6 +2292,22 @@
   }
 
   function bindGlobalEvents() {
+    const heroFindMealBtn = document.getElementById("heroFindMealBtn");
+    if (heroFindMealBtn) {
+      heroFindMealBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        scrollToSearchSection(true);
+        trackGA4Event("hero_find_meal_click", {});
+      });
+    }
+
+    document.querySelectorAll(".hero-scroll-cue").forEach(function (cue) {
+      cue.addEventListener("click", function (e) {
+        e.preventDefault();
+        scrollToSearchSection(true);
+      });
+    });
+
     const kInput = document.getElementById("keywordSearch");
     const kClear = document.getElementById("clearKeywordBtn");
     const searchWrap = document.getElementById("searchAutocompleteWrap");
@@ -2016,8 +2350,7 @@
           }
           closeSearchSuggestions();
           if (kInput.value.trim()) {
-            const discovery = document.getElementById("discoverySection");
-            if (discovery) discovery.scrollIntoView({ behavior: "smooth" });
+            scrollToSearchSection(false);
           }
           return;
         }
@@ -2165,6 +2498,7 @@
     initHeaderScrollAndDrawer();
     bindImageFallbacks(document);
     applyTimeOfDayContext();
+    initHeroShowcase();
     syncFilterChipActiveStates();
     updateLocationUI();
     bindGlobalEvents();

@@ -40,15 +40,15 @@
 
     <div id="mobileDrawer" class="mobile-drawer" hidden>
       <a href="#top" class="drawer-link">Home</a>
-      <a href="#keywordSearch" class="drawer-link">Search</a>
+      <a href="#searchSection" class="drawer-link">Search</a>
       <a href="#discoverySection" class="drawer-link">Restaurants</a>
       <button type="button" id="drawerAddShopBtn" class="drawer-link drawer-cta" data-open-owner="login">Add Your Shop</button>
     </div>
   </header>
 
   <main id="top">
-    <!-- 1. Search-First Top Hero Section (Full-Width Time-of-Day Background + Directional Gradient) -->
-    <section class="hero-section" aria-label="Hero Search Showcase">
+    <!-- 1. Full-Viewport Hero Section (100dvh / 100vh on Mobile & Desktop) -->
+    <section class="hero-section" aria-label="Hero Showcase">
       <div class="hero-bg-layer" aria-hidden="true">
         <div class="hero-chalk-bg"></div>
         <img
@@ -63,8 +63,8 @@
       <div class="container hero-container">
         <div class="hero-content-col">
           <span id="timeMoodPill" class="time-mood-pill">
-            <i data-lucide="moon" class="icon icon-xs" aria-hidden="true"></i>
-            <span>Night • Dinner &amp; Hot Kottu</span>
+            <i data-lucide="clock" class="icon icon-xs" aria-hidden="true"></i>
+            <span>Evening • Kottu, Hoppers &amp; Ceylon Tea</span>
           </span>
 
           <h1 class="hero-headline">
@@ -76,35 +76,23 @@
             FROM A QUICK KOTTU AFTER WORK TO A SLOW WEEKEND RICE &amp; CURRY, DISCOVER GOOD PLACES TO EAT ALL ACROSS SRI LANKA.
           </p>
 
-          <!-- Unified Smart Search Bar with Live Autocomplete Directly Inside Hero -->
-          <div class="hero-search-wrap">
-            <div class="search-autocomplete-wrap" id="searchAutocompleteWrap">
-              <div class="instant-search-box">
-                <span class="search-icon" aria-hidden="true">
-                  <i data-lucide="search" class="icon icon-md"></i>
-                </span>
-                <input
-                  type="search"
-                  id="keywordSearch"
-                  class="instant-search-input"
-                  placeholder="Search dish (Kottu, පොල් රොටි), restaurant, or town (Badulla, Ella)..."
-                  autocomplete="off"
-                  role="combobox"
-                  aria-expanded="false"
-                  aria-autocomplete="list"
-                  aria-controls="searchSuggestions"
-                  aria-label="Search food dish, restaurant name, or Sri Lankan city or town"
-                />
-                <button type="button" id="clearKeywordBtn" class="clear-input-btn" hidden aria-label="Clear search">
-                  <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
-                </button>
-              </div>
-
-              <ul id="searchSuggestions" class="search-suggestions-list" role="listbox" aria-label="Live search suggestions" hidden></ul>
-            </div>
-
-            <div id="timeMoodTags" class="quick-cravings" aria-label="Time-aware dish and place suggestions"></div>
+          <!-- Mobile Horizontal Looping Food Showcase (Pure Circular Decorative Items, No Text Labels) -->
+          <div id="heroMobileShowcase" class="hero-mobile-showcase" aria-hidden="true">
+            <div class="mobile-orbit-line"></div>
+            <div id="heroMobileTrack" class="hero-mobile-track"></div>
           </div>
+
+          <div class="hero-cta-wrap">
+            <a href="#searchSection" id="heroFindMealBtn" class="btn-hero-pill">
+              <span>FIND YOUR MEAL</span>
+              <i data-lucide="arrow-right" class="icon icon-sm cta-arrow" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <a href="#searchSection" class="hero-scroll-cue hero-scroll-cue-mobile">
+            <span>Scroll to explore street eats</span>
+            <i data-lucide="arrow-down" class="icon icon-xs" aria-hidden="true"></i>
+          </a>
 
           <div class="hero-strip" role="list" aria-label="Platform Highlights">
             <div class="strip-item" role="listitem">
@@ -124,11 +112,52 @@
           </div>
         </div>
       </div>
+
+      <!-- Desktop Right-Side Edge Circular Orbit Showcase (Pure Circular Decorative Items, No Text Labels) -->
+      <div id="heroDesktopOrbit" class="hero-desktop-orbit" aria-hidden="true">
+        <div class="orbit-guide-circle"></div>
+        <div id="heroOrbitItems" class="hero-orbit-items"></div>
+      </div>
+
+      <a href="#searchSection" class="hero-scroll-cue hero-scroll-cue-desktop">
+        <span>Scroll to explore street eats</span>
+        <i data-lucide="arrow-down" class="icon icon-xs" aria-hidden="true"></i>
+      </a>
     </section>
 
-    <!-- 2. Dynamic Discovery Section (Most-Viewed Default + Unified Search Results) -->
+    <!-- 2. Below-Hero Search & Dynamic Discovery Section -->
     <section id="discoverySection" class="discovery-section">
       <div class="container">
+        <!-- Search Bar & Quick Search Chips Directly Below Hero -->
+        <div id="searchSection" class="below-hero-search-card glass-surface">
+          <div class="search-autocomplete-wrap" id="searchAutocompleteWrap">
+            <div class="instant-search-box">
+              <span class="search-icon" aria-hidden="true">
+                <i data-lucide="search" class="icon icon-md"></i>
+              </span>
+              <input
+                type="search"
+                id="keywordSearch"
+                class="instant-search-input"
+                placeholder="Search dish (Kottu, පොල් රොටි), restaurant, or town (Badulla, Ella)..."
+                autocomplete="off"
+                role="combobox"
+                aria-expanded="false"
+                aria-autocomplete="list"
+                aria-controls="searchSuggestions"
+                aria-label="Search food dish, restaurant name, or Sri Lankan city or town"
+              />
+              <button type="button" id="clearKeywordBtn" class="clear-input-btn" hidden aria-label="Clear search">
+                <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <ul id="searchSuggestions" class="search-suggestions-list glass-panel" role="listbox" aria-label="Live search suggestions" hidden></ul>
+          </div>
+
+          <div id="timeMoodTags" class="quick-cravings" aria-label="Time-aware dish and place suggestions"></div>
+        </div>
+
         <!-- Unified Search Switcher Tabs (Visible when searching) -->
         <div id="unifiedSearchTabs" class="unified-tabs glass-surface" hidden>
           <div class="unified-tab-row" role="tablist" aria-label="Unified Search Result Types">
