@@ -95,6 +95,7 @@
           id: "m-col-1",
           name: "Chicken Cheese Kottu",
           category: "Kottu",
+          aliases: ["කොත්තු", "චීස් කොත්තු", "kottu"],
           description: "Freshly chopped godamba roti tossed on hot iron with spiced roast chicken, leeks, egg, and melted cheese.",
           normalPrice: 950,
           fullPrice: 1450,
@@ -105,6 +106,7 @@
           id: "m-col-2",
           name: "Colombo Mutton Biriyani",
           category: "Biriyani",
+          aliases: ["බිරියානි", "biryani"],
           description: "Fragrant basmati rice slow-cooked with saffron, tender spiced mutton, boiled egg, and Malay pickle.",
           normalPrice: 1200,
           fullPrice: 1850,
@@ -115,6 +117,7 @@
           id: "m-col-3",
           name: "Hot Butter Cuttlefish & Fried Rice",
           category: "Seafood",
+          aliases: ["දැල්ලෝ", "ෆ්‍රයිඩ් රයිස්", "fried rice"],
           description: "Crispy battered cuttlefish glazed in chili garlic butter served alongside wok-tossed basmati fried rice.",
           normalPrice: 1350,
           fullPrice: 1950,
@@ -145,6 +148,7 @@
           id: "m-kan-1",
           name: "Kandyan Clay Pot Rice & Curry",
           category: "Rice & Curry",
+          aliases: ["බත්", "රයිස් ඇන්ඩ් කරි", "rice and curry"],
           description: "Red kakulu rice with dhal, polos curry, gotukola sambol, papadam, and village chicken curry.",
           normalPrice: 650,
           fullPrice: 950,
@@ -155,6 +159,7 @@
           id: "m-kan-2",
           name: "String Hoppers & Kiri Hodi Set",
           category: "Hoppers & Breakfast",
+          aliases: ["ඉඳිආප්ප", "කිරි හොදි"],
           description: "Steamed red rice string hoppers served with coconut kiri hodi, pol sambol, and spicy chicken curry.",
           normalPrice: 480,
           fullPrice: 780,
@@ -185,6 +190,7 @@
           id: "m-gal-1",
           name: "Southern Prawn & Coconut Curry Meal",
           category: "Seafood",
+          aliases: ["ඉස්සෝ", "prawns"],
           description: "Fresh Galle king prawns simmered in roasted southern spice paste and coconut milk with steamed rice.",
           normalPrice: 1650,
           fullPrice: 2450,
@@ -195,6 +201,7 @@
           id: "m-gal-2",
           name: "Crispy Egg Hopper Platter",
           category: "Hoppers & Breakfast",
+          aliases: ["ආප්ප", "බිත්තර ආප්ප", "hoppers"],
           description: "Lacy fermented rice-flour hoppers with soft-centered egg, lunumiris, and seeni sambol.",
           normalPrice: 750,
           fullPrice: 1150,
@@ -225,6 +232,7 @@
           id: "m-jaf-1",
           name: "Authentic Jaffna Crab Curry & Pittu",
           category: "Seafood",
+          aliases: ["කකුළු", "පිට්ටු", "crab"],
           description: "Blue swimmer lagoon crab cooked in Jaffna roasted chili masala, paired with steamed kurakkan pittu.",
           normalPrice: 1400,
           fullPrice: 2200,
@@ -235,6 +243,7 @@
           id: "m-jaf-2",
           name: "Jaffna Palmyrah Dosai & Sambar",
           category: "Roti & Dosai",
+          aliases: ["තෝසේ", "dosai"],
           description: "Golden crispy dosai served with tangy tamarind sambar, coconut chutney, and rich mutton gravy.",
           normalPrice: 520,
           fullPrice: 820,
@@ -265,6 +274,7 @@
           id: "m-bad-1",
           name: "Hill Country Pol Roti & Lunu Miris",
           category: "Roti & Dosai",
+          aliases: ["පොල් රොටි", "රොටි", "pol roti", "lunu miris"],
           description: "Stone-griddle coconut roti served piping hot with spicy Maldive fish lunu miris and devilled chicken.",
           normalPrice: 550,
           fullPrice: 890,
@@ -275,6 +285,7 @@
           id: "m-bad-2",
           name: "Ella Special Masala Kottu",
           category: "Kottu",
+          aliases: ["කොත්තු", "kottu"],
           description: "Mountain-style vegetable and egg kottu finished with ginger-garlic pepper roast chicken gravy.",
           normalPrice: 850,
           fullPrice: 1280,
@@ -305,6 +316,7 @@
           id: "m-bad-3",
           name: "Uva Estate Rice & Chicken Curry",
           category: "Rice & Curry",
+          aliases: ["බත්", "rice and curry"],
           description: "Steaming red samba rice with spiced highland chicken curry, dhal, brinjal moju, and papadam.",
           normalPrice: 580,
           fullPrice: 880,
@@ -315,6 +327,7 @@
           id: "m-bad-4",
           name: "Uva Tea & Hot Mutton Rolls",
           category: "Tea & Short Eats",
+          aliases: ["තේ", "රෝල්ස්", "tea"],
           description: "Freshly brewed Uva highland tea served with crispy spiced mutton rolls and vegetable patties.",
           normalPrice: 420,
           fullPrice: 700,
@@ -345,6 +358,7 @@
           id: "m-gam-1",
           name: "Lagoon Devilled Prawns & Garlic Rice",
           category: "Seafood",
+          aliases: ["ඉස්සෝ", "prawns"],
           description: "Wok-seared tiger prawns with capsicum, onions, and chili-tomato glaze over buttered garlic rice.",
           normalPrice: 1500,
           fullPrice: 2300,
@@ -375,6 +389,7 @@
           id: "m-kur-1",
           name: "Wayamba Black Pork & Red Rice",
           category: "Rice & Curry",
+          aliases: ["ඌරු මස්", "බත්", "pork"],
           description: "Slow-braised spiced black pork curry with red samba rice, cashew curry, and fried brinjal moju.",
           normalPrice: 780,
           fullPrice: 1150,
@@ -385,6 +400,7 @@
           id: "m-kur-2",
           name: "Morning Kiribath & Katta Sambol",
           category: "Hoppers & Breakfast",
+          aliases: ["කිරිබත්", "කට්ට සම්බෝල", "kiribath"],
           description: "Creamy coconut milk rice diamonds served with fiery chili onion katta sambol and fish curry.",
           normalPrice: 380,
           fullPrice: 620,
@@ -415,6 +431,7 @@
           id: "m-mat-1",
           name: "Ruhunu Ambul Thiyal & Rice",
           category: "Rice & Curry",
+          aliases: ["ඇඹුල් තියල්", "මාළු", "fish"],
           description: "Tangy goraka-spiced tuna curry slow-cooked in clay pot, served with steamed rice and dhal.",
           normalPrice: 720,
           fullPrice: 1080,
@@ -445,6 +462,7 @@
           id: "m-tri-1",
           name: "East Coast Grilled Seer Fish Steak",
           category: "Seafood",
+          aliases: ["මාළු", "fish"],
           description: "Char-grilled seer fish marinated in lime, turmeric, and crushed black pepper with herb fries.",
           normalPrice: 1450,
           fullPrice: 2150,
@@ -475,6 +493,7 @@
           id: "m-nuw-1",
           name: "Nuwara Eliya Tea & Fish Cutlet Platter",
           category: "Tea & Short Eats",
+          aliases: ["තේ", "කට්ලට්", "tea"],
           description: "Single-estate high-grown Ceylon BOP tea paired with crispy spiced fish cutlets and mutton rolls.",
           normalPrice: 490,
           fullPrice: 820,
@@ -486,13 +505,13 @@
   ];
 
   const DISH_SUGGESTION_CONCEPTS = [
-    { id: "Kottu", label: "Kottu", icon: "flame", aliases: ["kottu roti", "kotthu", "kott", "cheese kottu"] },
-    { id: "Rice & Curry", label: "Rice & Curry", icon: "soup", aliases: ["rice and curry", "bath", "bath kade"] },
-    { id: "Seafood", label: "Seafood & Crab", icon: "fish", aliases: ["crab", "prawns", "cuttlefish", "fish"] },
-    { id: "Biriyani", label: "Biriyani", icon: "chef-hat", aliases: ["biryani", "buriyani"] },
-    { id: "Hoppers & Breakfast", label: "Hoppers & Kiribath", icon: "sunrise", aliases: ["appa", "hoppers", "string hoppers", "kiribath"] },
-    { id: "Roti & Dosai", label: "Roti & Dosai", icon: "disc", aliases: ["pol roti", "dosai", "parotta"] },
-    { id: "Tea & Short Eats", label: "Tea & Short Eats", icon: "coffee", aliases: ["tea", "cutlet", "rolls", "short eats"] }
+    { id: "Kottu", label: "Kottu", icon: "flame", aliases: ["kottu roti", "kotthu", "kott", "cheese kottu", "කොත්තු"] },
+    { id: "Rice & Curry", label: "Rice & Curry", icon: "soup", aliases: ["rice and curry", "bath", "bath kade", "බත්", "රයිස් ඇන්ඩ් කරි"] },
+    { id: "Seafood", label: "Seafood & Crab", icon: "fish", aliases: ["crab", "prawns", "cuttlefish", "fish", "කකුළු", "ඉස්සෝ"] },
+    { id: "Biriyani", label: "Biriyani", icon: "chef-hat", aliases: ["biryani", "buriyani", "බිරියානි"] },
+    { id: "Hoppers & Breakfast", label: "Hoppers & Kiribath", icon: "sunrise", aliases: ["appa", "hoppers", "string hoppers", "kiribath", "ආප්ප", "කිරිබත්", "ඉඳිආප්ප"] },
+    { id: "Pol Roti", label: "Pol Roti & Dosai", icon: "disc", aliases: ["pol roti", "roti", "dosai", "parotta", "පොල් රොටි", "තෝසේ"] },
+    { id: "Tea & Short Eats", label: "Tea & Short Eats", icon: "coffee", aliases: ["tea", "cutlet", "rolls", "short eats", "තේ"] }
   ];
 
   const DEFAULT_MOST_VIEWED_LIMIT = 3;
@@ -571,8 +590,8 @@
   }
 
   /* =========================================================
-     Fuzzy, Prefix & Phonetic Matching Engine
-     Supports "bado" -> Badulla, "kott" -> Kottu, "colo" -> Colombo
+     Fuzzy, Prefix, Phonetic & Multilingual (Sinhala) Matching Engine
+     Supports "bado" -> Badulla, "kott" -> Kottu, "පොල් රොටි" -> Pol Roti
      ========================================================= */
   function phoneticKey(str) {
     return String(str || "")
@@ -616,40 +635,42 @@
   function scoreMatch(rawQuery, targetText, extraAliases) {
     const q = String(rawQuery || "").trim().toLowerCase();
     const t = String(targetText || "").trim().toLowerCase();
-    if (!q || !t) return 0;
+    if (!q) return 0;
 
-    if (t === q) return 120;
-    if (t.indexOf(q) === 0) return 105;
+    if (t) {
+      if (t === q) return 120;
+      if (t.indexOf(q) === 0) return 105;
 
-    const words = t.split(/[\s()\-&,]+/).filter(Boolean);
-    for (let i = 0; i < words.length; i++) {
-      if (words[i].indexOf(q) === 0) return 92;
-    }
-    if (t.indexOf(q) !== -1) return 80;
-
-    const pq = phoneticKey(q).replace(/\s+/g, "");
-    const pt = phoneticKey(t).replace(/\s+/g, "");
-    if (pq.length >= 2) {
-      if (pt.indexOf(pq) === 0) return 76;
-      const pWords = phoneticKey(t).split(" ").filter(Boolean);
-      for (let i = 0; i < pWords.length; i++) {
-        if (pWords[i].indexOf(pq) === 0) return 72;
+      const words = t.split(/[\s()\-&,]+/).filter(Boolean);
+      for (let i = 0; i < words.length; i++) {
+        if (words[i].indexOf(q) === 0) return 92;
       }
-      if (pq.length >= 3 && pt.indexOf(pq) !== -1) return 66;
-    }
+      if (t.indexOf(q) !== -1) return 80;
 
-    if (pq.length >= 3) {
-      const pWords = phoneticKey(t).split(" ").filter(Boolean);
-      const maxEdits = pq.length >= 6 ? 2 : 1;
-      for (let i = 0; i < pWords.length; i++) {
-        const w = pWords[i];
-        if (w.length >= pq.length - 1) {
-          const prefixSlice = w.slice(0, Math.min(w.length, pq.length));
-          const dist = editDistance(pq, prefixSlice);
-          if (dist <= maxEdits && pq[0] === w[0]) return 62 - dist * 6;
-          if (w.length <= pq.length + 2) {
-            const fullDist = editDistance(pq, w);
-            if (fullDist <= maxEdits && pq[0] === w[0]) return 58 - fullDist * 6;
+      const pq = phoneticKey(q).replace(/\s+/g, "");
+      const pt = phoneticKey(t).replace(/\s+/g, "");
+      if (pq.length >= 2) {
+        if (pt.indexOf(pq) === 0) return 76;
+        const pWords = phoneticKey(t).split(" ").filter(Boolean);
+        for (let i = 0; i < pWords.length; i++) {
+          if (pWords[i].indexOf(pq) === 0) return 72;
+        }
+        if (pq.length >= 3 && pt.indexOf(pq) !== -1) return 66;
+      }
+
+      if (pq.length >= 3) {
+        const pWords = phoneticKey(t).split(" ").filter(Boolean);
+        const maxEdits = pq.length >= 6 ? 2 : 1;
+        for (let i = 0; i < pWords.length; i++) {
+          const w = pWords[i];
+          if (w.length >= pq.length - 1) {
+            const prefixSlice = w.slice(0, Math.min(w.length, pq.length));
+            const dist = editDistance(pq, prefixSlice);
+            if (dist <= maxEdits && pq[0] === w[0]) return 62 - dist * 6;
+            if (w.length <= pq.length + 2) {
+              const fullDist = editDistance(pq, w);
+              if (fullDist <= maxEdits && pq[0] === w[0]) return 58 - fullDist * 6;
+            }
           }
         }
       }
@@ -852,8 +873,7 @@
       return {
         icon: "sunrise",
         pill: "Morning • Breakfast & Kiribath",
-        sub: "Start typing a dish, restaurant name, or town (Badulla, Passara, Ella, Colombo) for instant suggestions.",
-        tags: ["Hoppers", "Kiribath", "Dosai", "Ella"],
+        tags: ["Hoppers", "Pol Roti", "Kiribath", "Ella"],
         heroBg: "./assets/images/hero-morning.jpg",
         heroBgFallback: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=1600&q=85"
       };
@@ -862,7 +882,6 @@
       return {
         icon: "sun",
         pill: "Afternoon • Lunch & Rice & Curry",
-        sub: "Start typing a dish, restaurant name, or town (Badulla, Passara, Kandy, Colombo) for instant suggestions.",
         tags: ["Rice & Curry", "Biriyani", "Passara", "Kandy"],
         heroBg: "./assets/images/hero-afternoon.jpg",
         heroBgFallback: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=1600&q=85"
@@ -872,7 +891,6 @@
       return {
         icon: "coffee",
         pill: "Evening • Snacks & Ceylon Tea",
-        sub: "Start typing pol roti, tea, restaurants, or towns across Sri Lanka for instant suggestions.",
         tags: ["Pol Roti", "Tea", "Ella", "Galle"],
         heroBg: "./assets/images/hero-evening-night.jpg",
         heroBgFallback: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=85"
@@ -881,7 +899,6 @@
     return {
       icon: "moon",
       pill: "Night • Dinner & Hot Kottu",
-      sub: "Start typing a dish (Kottu), restaurant name, or town (Badulla, Passara, Ella, Colombo) for instant suggestions.",
       tags: ["Kottu", "Biriyani", "Badulla", "Colombo"],
       heroBg: "./assets/images/hero-evening-night.jpg",
       heroBgFallback: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=85"
@@ -892,7 +909,6 @@
     const mood = getTimeMoodConfig();
     const heroBgImg = document.getElementById("heroBgImage");
     const pill = document.getElementById("timeMoodPill");
-    const sub = document.getElementById("timeContextSub") || document.querySelector(".search-panel-sub");
     const tagsWrap = document.getElementById("timeMoodTags");
 
     if (heroBgImg) {
@@ -912,7 +928,6 @@
     if (pill) {
       pill.innerHTML = lucideIcon(mood.icon, "icon-xs") + "<span>" + escapeHtml(mood.pill) + "</span>";
     }
-    if (sub) sub.textContent = mood.sub;
 
     if (tagsWrap) {
       tagsWrap.innerHTML = mood.tags.map(function (tag) {
@@ -972,7 +987,7 @@
           title: dish.name,
           subtitle: shop.name + " • " + formatLKR(dish.normalPrice),
           value: dish.name,
-          aliases: [dish.category]
+          aliases: [dish.category].concat(dish.aliases || [])
         });
       });
 
@@ -1030,7 +1045,8 @@
     catalog.forEach(function (item) {
       const s = scoreMatch(q, item.title, item.aliases);
       if (s > 0) {
-        const priorityBoost = item.locKind === "district" ? 4 : (item.type === "dish" ? 2 : 0);
+        // Prioritize Dishes first on close ties, then Locations/Restaurants
+        const priorityBoost = item.type === "dish" ? 5 : (item.locKind === "district" ? 2 : 0);
         scored.push({ item: item, score: s + priorityBoost });
       }
     });
@@ -1525,7 +1541,7 @@
           scoreMatch(keywordQuery, s.address)
         );
         const menuScore = (s.menu || []).reduce(function (best, m) {
-          return Math.max(best, scoreMatch(keywordQuery, m.name), scoreMatch(keywordQuery, m.category));
+          return Math.max(best, scoreMatch(keywordQuery, m.name, m.aliases), scoreMatch(keywordQuery, m.category));
         }, 0);
         return Math.max(shopScore, menuScore) > 0;
       });
@@ -1551,7 +1567,7 @@
       (shop.menu || []).forEach(function (dish) {
         if (keywordQuery) {
           const matchScore = Math.max(
-            scoreMatch(keywordQuery, dish.name),
+            scoreMatch(keywordQuery, dish.name, dish.aliases),
             scoreMatch(keywordQuery, dish.category),
             scoreMatch(keywordQuery, dish.description),
             scoreMatch(keywordQuery, shop.name),
@@ -1678,7 +1694,6 @@
     const empty = document.getElementById("emptyState");
     const countEl = document.getElementById("resultsCount");
     const summaryEl = document.getElementById("activeLocationSummary");
-    const resetBtn = document.getElementById("resetAllFiltersBtn");
     const unifiedTabs = document.getElementById("unifiedSearchTabs");
     const restFilterRow = document.getElementById("restaurantFilterRow");
     const dishFilterRow = document.getElementById("dishFilterRow");
@@ -1691,14 +1706,13 @@
     const scopeNote = scoped.scopeNote;
 
     const isDefaultInitialState = !isSearching && state.locationMode === "all" && state.activeFilter === "most_viewed";
-    if (resetBtn) resetBtn.hidden = isDefaultInitialState;
 
-    // 1. Unified Smart Search Results (Food, Restaurant, or City/Town)
+    // 1. Unified Smart Search Results (Dishes FIRST, Shops/Restaurants/Locations BELOW)
     if (isSearching) {
       if (unifiedTabs) unifiedTabs.hidden = false;
 
-      const matchingShops = applyRestaurantFilters(scopedShops, q);
       const matchingDishes = collectDishItems(scopedShops, q);
+      const matchingShops = applyRestaurantFilters(scopedShops, q);
 
       const cAll = document.getElementById("countAllMatches");
       const cDish = document.getElementById("countDishMatches");
@@ -1714,15 +1728,15 @@
       let totalShown = 0;
 
       if (state.searchTab === "all") {
-        if (matchingShops.length > 0) {
-          html += "<div class='discovery-group-header'><h3>" + lucideIcon("store", "icon-sm") + "<span>Matching Restaurants &amp; Locations</span></h3><span>" + matchingShops.length + " spots</span></div>";
-          html += matchingShops.map(renderRestaurantCardHtml).join("");
-          totalShown += matchingShops.length;
-        }
         if (matchingDishes.length > 0) {
           html += "<div class='discovery-group-header'><h3>" + lucideIcon("utensils-crossed", "icon-sm") + "<span>Matching Dishes</span></h3><span>" + matchingDishes.length + " dishes</span></div>";
           html += matchingDishes.map(renderDishCardHtml).join("");
           totalShown += matchingDishes.length;
+        }
+        if (matchingShops.length > 0) {
+          html += "<div class='discovery-group-header'><h3>" + lucideIcon("store", "icon-sm") + "<span>Matching Restaurants &amp; Locations</span></h3><span>" + matchingShops.length + " spots</span></div>";
+          html += matchingShops.map(renderRestaurantCardHtml).join("");
+          totalShown += matchingShops.length;
         }
       } else if (state.searchTab === "dishes") {
         html = matchingDishes.map(renderDishCardHtml).join("");
@@ -1735,7 +1749,7 @@
       if (countEl) {
         countEl.textContent = totalShown + " search match" + (totalShown === 1 ? "" : "es") + " for \"" + state.keyword.trim() + "\"";
       }
-      if (summaryEl) summaryEl.textContent = "Showing dishes, restaurants & towns " + scopeNote;
+      if (summaryEl) summaryEl.textContent = "Showing matching dishes first, followed by restaurants & towns " + scopeNote;
 
       if (totalShown === 0) {
         grid.innerHTML = "";
@@ -2046,7 +2060,8 @@
     });
 
     document.querySelectorAll(".filter-chip").forEach(function (chip) {
-      chip.addEventListener("click", function () {
+      chip.addEventListener("click", function (e) {
+        if (e.target.closest(".near-clear-inline")) return;
         const key = chip.getAttribute("data-filter");
         if (key === "nearest") {
           openNearModal();
@@ -2057,7 +2072,8 @@
     });
 
     document.querySelectorAll(".dish-filter-chip").forEach(function (chip) {
-      chip.addEventListener("click", function () {
+      chip.addEventListener("click", function (e) {
+        if (e.target.closest(".near-clear-inline")) return;
         const key = chip.getAttribute("data-dish-filter");
         if (key === "nearest") {
           openNearModal();
@@ -2071,8 +2087,16 @@
       const btn = document.getElementById(id);
       if (btn) {
         btn.addEventListener("click", function (e) {
+          e.preventDefault();
           e.stopPropagation();
           clearNearLocation(false);
+        });
+        btn.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            e.stopPropagation();
+            clearNearLocation(false);
+          }
         });
       }
     });
@@ -2110,10 +2134,8 @@
       clearNearLocBtn.addEventListener("click", function () { clearNearLocation(false); });
     }
 
-    ["resetAllFiltersBtn", "emptyResetBtn"].forEach(function (id) {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener("click", resetAllFilters);
-    });
+    const emptyResetBtn = document.getElementById("emptyResetBtn");
+    if (emptyResetBtn) emptyResetBtn.addEventListener("click", resetAllFilters);
 
     const closeMenu = document.getElementById("closeMenuModal");
     const menuModal = document.getElementById("menuModal");

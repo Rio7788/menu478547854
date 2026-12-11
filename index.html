@@ -40,27 +40,33 @@
 
     <div id="mobileDrawer" class="mobile-drawer" hidden>
       <a href="#top" class="drawer-link">Home</a>
-      <a href="#locationSearchSection" class="drawer-link">Search</a>
+      <a href="#keywordSearch" class="drawer-link">Search</a>
       <a href="#discoverySection" class="drawer-link">Restaurants</a>
       <button type="button" id="drawerAddShopBtn" class="drawer-link drawer-cta" data-open-owner="login">Add Your Shop</button>
     </div>
   </header>
 
   <main id="top">
-    <!-- 1. Top Hero Section (Full-Width Time-of-Day Background Image + Dark Overlay) -->
-    <section class="hero-section" aria-label="Hero Showcase">
-      <div class="hero-chalk-bg" aria-hidden="true"></div>
-      <img
-        id="heroBgImage"
-        src="./assets/images/hero-evening-night.jpg"
-        alt=""
-        class="hero-bg-image"
-        aria-hidden="true"
-      />
-      <div class="hero-dark-overlay" aria-hidden="true"></div>
+    <!-- 1. Search-First Top Hero Section (Full-Width Time-of-Day Background + Directional Gradient) -->
+    <section class="hero-section" aria-label="Hero Search Showcase">
+      <div class="hero-bg-layer" aria-hidden="true">
+        <div class="hero-chalk-bg"></div>
+        <img
+          id="heroBgImage"
+          src="./assets/images/hero-evening-night.jpg"
+          alt=""
+          class="hero-bg-image"
+        />
+        <div class="hero-dark-overlay"></div>
+      </div>
 
       <div class="container hero-container">
         <div class="hero-content-col">
+          <span id="timeMoodPill" class="time-mood-pill">
+            <i data-lucide="moon" class="icon icon-xs" aria-hidden="true"></i>
+            <span>Night • Dinner &amp; Hot Kottu</span>
+          </span>
+
           <h1 class="hero-headline">
             FIND YOUR NEXT<br />
             FAVOURITE PLATE.
@@ -70,11 +76,34 @@
             FROM A QUICK KOTTU AFTER WORK TO A SLOW WEEKEND RICE &amp; CURRY, DISCOVER GOOD PLACES TO EAT ALL ACROSS SRI LANKA.
           </p>
 
-          <div class="hero-cta-wrap">
-            <a href="#locationSearchSection" class="btn-hero-pill">
-              <span>EXPLORE RESTAURANTS</span>
-              <i data-lucide="arrow-down-right" class="icon icon-sm cta-arrow" aria-hidden="true"></i>
-            </a>
+          <!-- Unified Smart Search Bar with Live Autocomplete Directly Inside Hero -->
+          <div class="hero-search-wrap">
+            <div class="search-autocomplete-wrap" id="searchAutocompleteWrap">
+              <div class="instant-search-box">
+                <span class="search-icon" aria-hidden="true">
+                  <i data-lucide="search" class="icon icon-md"></i>
+                </span>
+                <input
+                  type="search"
+                  id="keywordSearch"
+                  class="instant-search-input"
+                  placeholder="Search dish (Kottu, පොල් රොටි), restaurant, or town (Badulla, Ella)..."
+                  autocomplete="off"
+                  role="combobox"
+                  aria-expanded="false"
+                  aria-autocomplete="list"
+                  aria-controls="searchSuggestions"
+                  aria-label="Search food dish, restaurant name, or Sri Lankan city or town"
+                />
+                <button type="button" id="clearKeywordBtn" class="clear-input-btn" hidden aria-label="Clear search">
+                  <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <ul id="searchSuggestions" class="search-suggestions-list" role="listbox" aria-label="Live search suggestions" hidden></ul>
+            </div>
+
+            <div id="timeMoodTags" class="quick-cravings" aria-label="Time-aware dish and place suggestions"></div>
           </div>
 
           <div class="hero-strip" role="list" aria-label="Platform Highlights">
@@ -84,8 +113,8 @@
             </div>
             <div class="strip-divider" aria-hidden="true"></div>
             <div class="strip-item" role="listitem">
-              <strong>ALL</strong>
-              <span>FOOD MOODS</span>
+              <strong>LIVE</strong>
+              <span>SUGGESTIONS</span>
             </div>
             <div class="strip-divider" aria-hidden="true"></div>
             <div class="strip-item" role="listitem">
@@ -97,54 +126,7 @@
       </div>
     </section>
 
-    <!-- 2. Below-Hero Search-First Discovery Controls -->
-    <section id="locationSearchSection" class="location-search-section">
-      <div class="search-section-bg" aria-hidden="true"></div>
-      <div class="search-section-overlay" aria-hidden="true"></div>
-
-      <div class="container location-search-container">
-        <!-- Search-First Unified Smart Search Bar with Live Autocomplete -->
-        <div class="search-first-panel">
-          <span id="timeMoodPill" class="time-mood-pill">
-            <i data-lucide="moon" class="icon icon-xs" aria-hidden="true"></i>
-            <span>Night • Dinner &amp; Kottu</span>
-          </span>
-          <h2 class="search-panel-heading">Search food, restaurants, or towns across Sri Lanka</h2>
-          <p id="timeContextSub" class="search-panel-sub">
-            Start typing a dish (Kottu), restaurant name, or town (Badulla, Passara, Ella, Colombo) for instant suggestions.
-          </p>
-
-          <div class="search-autocomplete-wrap" id="searchAutocompleteWrap">
-            <div class="instant-search-box">
-              <span class="search-icon" aria-hidden="true">
-                <i data-lucide="search" class="icon icon-md"></i>
-              </span>
-              <input
-                type="search"
-                id="keywordSearch"
-                class="instant-search-input"
-                placeholder="Search dish (Kottu), restaurant, or town (Badulla, Passara, Ella)..."
-                autocomplete="off"
-                role="combobox"
-                aria-expanded="false"
-                aria-autocomplete="list"
-                aria-controls="searchSuggestions"
-                aria-label="Search food dish, restaurant name, or Sri Lankan city or town"
-              />
-              <button type="button" id="clearKeywordBtn" class="clear-input-btn" hidden aria-label="Clear search">
-                <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
-              </button>
-            </div>
-
-            <ul id="searchSuggestions" class="search-suggestions-list" role="listbox" aria-label="Live search suggestions" hidden></ul>
-          </div>
-
-          <div id="timeMoodTags" class="quick-cravings" aria-label="Time-aware dish and place suggestions"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Dynamic Discovery Section (Restaurants & Unified Search Results) -->
+    <!-- 2. Dynamic Discovery Section (Most-Viewed Default + Unified Search Results) -->
     <section id="discoverySection" class="discovery-section">
       <div class="container">
         <!-- Unified Search Switcher Tabs (Visible when searching) -->
@@ -156,19 +138,17 @@
           </div>
         </div>
 
-        <!-- Practical Filter Pills (With "Near" Location Filter & Clear "×" Button) -->
+        <!-- Practical Filter Pills (With Inline Clear "×" Inside "Near" Button) -->
         <div class="filter-toolbar glass-surface">
           <div id="restaurantFilterRow" class="filter-row" role="group" aria-label="Restaurant Filters">
             <button type="button" class="filter-chip" data-filter="all">All Spots</button>
-            <div class="near-chip-group">
-              <button type="button" id="nearRestaurantChip" class="filter-chip near-filter-chip" data-filter="nearest">
-                <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
-                <span class="near-chip-label">Near</span>
-              </button>
-              <button type="button" id="clearNearRestChip" class="near-clear-chip-btn" hidden aria-label="Clear Near location filter" title="Clear Near filter">
+            <button type="button" id="nearRestaurantChip" class="filter-chip near-filter-chip" data-filter="nearest">
+              <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
+              <span class="near-chip-label">Near</span>
+              <span id="clearNearRestChip" class="near-clear-inline" role="button" tabindex="0" hidden aria-label="Clear Near location filter" title="Clear Near filter">
                 <i data-lucide="x" class="icon icon-xs" aria-hidden="true"></i>
-              </button>
-            </div>
+              </span>
+            </button>
             <button type="button" class="filter-chip" data-filter="budget">
               <i data-lucide="wallet" class="icon icon-xs" aria-hidden="true"></i>
               <span>Budget-Friendly</span>
@@ -185,15 +165,13 @@
 
           <div id="dishFilterRow" class="filter-row" role="group" aria-label="Dish Filters" hidden>
             <button type="button" class="dish-filter-chip active" data-dish-filter="all">All Dishes</button>
-            <div class="near-chip-group">
-              <button type="button" id="nearDishChip" class="dish-filter-chip near-filter-chip" data-dish-filter="nearest">
-                <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
-                <span class="near-chip-label">Near</span>
-              </button>
-              <button type="button" id="clearNearDishChip" class="near-clear-chip-btn" hidden aria-label="Clear Near location filter" title="Clear Near filter">
+            <button type="button" id="nearDishChip" class="dish-filter-chip near-filter-chip" data-dish-filter="nearest">
+              <i data-lucide="map-pin" class="icon icon-xs" aria-hidden="true"></i>
+              <span class="near-chip-label">Near</span>
+              <span id="clearNearDishChip" class="near-clear-inline" role="button" tabindex="0" hidden aria-label="Clear Near location filter" title="Clear Near filter">
                 <i data-lucide="x" class="icon icon-xs" aria-hidden="true"></i>
-              </button>
-            </div>
+              </span>
+            </button>
             <button type="button" class="dish-filter-chip" data-dish-filter="price_asc">
               <i data-lucide="wallet" class="icon icon-xs" aria-hidden="true"></i>
               <span>Lowest Price / Budget</span>
@@ -203,8 +181,6 @@
               <span>Google Rating</span>
             </button>
           </div>
-
-          <button type="button" id="resetAllFiltersBtn" class="link-btn" hidden>Reset All</button>
         </div>
 
         <!-- Results Header + 3 Layout View Modes Below Filters -->
@@ -239,7 +215,7 @@
           <h3>No matching spots or dishes found</h3>
           <p>Try clearing your keyword search, switching back to All Sri Lanka, or listing your shop.</p>
           <div class="empty-actions">
-            <button type="button" id="emptyResetBtn" class="btn btn-primary">Reset All Filters</button>
+            <button type="button" id="emptyResetBtn" class="btn btn-primary">Show Most-Viewed Spots</button>
             <button type="button" id="emptyAddShopBtn" class="btn btn-outline" data-open-owner="login">Add Your Shop</button>
           </div>
         </div>
