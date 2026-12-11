@@ -528,7 +528,7 @@ svg.lucide {
   padding: 0;
   pointer-events: none;
   user-select: none;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  transition: opacity 0.3s ease;
 }
 
 .showcase-dish-circle {
@@ -541,7 +541,7 @@ svg.lucide {
   background: transparent;
   display: grid;
   place-items: center;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .showcase-dish-img {
@@ -551,8 +551,9 @@ svg.lucide {
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
-  border: 2px solid rgba(255, 255, 255, 0.42);
+  border: 2px solid rgba(255, 255, 255, 0.45);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58);
+  will-change: transform;
   transition: border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
@@ -574,12 +575,12 @@ svg.lucide {
 }
 
 .showcase-dish.is-focused .showcase-dish-circle {
-  transform: scale(1.15);
+  transform: scale(1.16);
 }
 
 .showcase-dish.is-focused .showcase-dish-img {
   border-color: #ffffff;
-  box-shadow: 0 14px 34px rgba(249, 115, 22, 0.42);
+  box-shadow: 0 14px 34px rgba(249, 115, 22, 0.45);
 }
 
 .showcase-dish.is-focused .dish-orbit-ring {
@@ -620,6 +621,7 @@ svg.lucide {
 .hero-mobile-track {
   display: flex;
   align-items: center;
+  width: max-content;
   gap: 24px;
   will-change: transform;
   padding: 8px 0;
@@ -633,7 +635,7 @@ svg.lucide {
   opacity: 1;
 }
 
-/* Desktop View: Right-Side Curved Orbit Clear of Top Navbar & Left Text */
+/* Desktop View: Quarter-Arc Orbit Along Right Edge */
 .hero-desktop-orbit {
   display: none;
 }
@@ -655,9 +657,10 @@ svg.lucide {
   }
 }
 
+/* Desktop / PC View (>= 920px): Quarter-Arc Along Right Edge Safely Below Navbar */
 @media (min-width: 920px) {
   .hero-section {
-    padding: 84px 0 46px;
+    padding: 86px 0 54px;
   }
 
   .hero-content-col {
@@ -682,12 +685,14 @@ svg.lucide {
     z-index: 5;
   }
 
+  /* Places a large circle so its left/inner quarter-arc curves smoothly along the right viewport edge,
+     staying strictly below the 66px fixed header and never overlapping the left text column */
   .hero-desktop-orbit {
-    --orbit-size: clamp(370px, calc(100dvh - 205px), 510px);
+    --orbit-size: clamp(460px, calc(100dvh - 150px), 620px);
     display: block;
     position: absolute;
-    top: calc(50% + 32px);
-    right: calc(var(--orbit-size) * -0.22);
+    top: calc(50% + 26px);
+    right: calc(var(--orbit-size) * -0.34);
     width: var(--orbit-size);
     height: var(--orbit-size);
     transform: translateY(-50%);
@@ -714,36 +719,33 @@ svg.lucide {
     position: absolute;
     top: 0;
     left: 0;
-    width: 88px;
-    height: 88px;
-    flex: 0 0 88px;
-    margin-left: -44px;
-    margin-top: -44px;
-    opacity: 0.78;
+    width: 96px;
+    height: 96px;
+    aspect-ratio: 1 / 1;
+    flex: 0 0 96px;
+    margin-left: -48px;
+    margin-top: -48px;
     will-change: transform, opacity;
-  }
-
-  .hero-orbit-items .showcase-dish.is-focused {
-    opacity: 1;
   }
 }
 
 @media (min-width: 1200px) {
   .hero-content-col {
-    max-width: 600px;
+    max-width: 580px;
   }
 
   .hero-desktop-orbit {
-    --orbit-size: clamp(420px, calc(100dvh - 190px), 540px);
-    right: calc(var(--orbit-size) * -0.18);
+    --orbit-size: clamp(500px, calc(100dvh - 140px), 680px);
+    right: calc(var(--orbit-size) * -0.31);
   }
 
   .hero-orbit-items .showcase-dish {
-    width: 98px;
-    height: 98px;
-    flex: 0 0 98px;
-    margin-left: -49px;
-    margin-top: -49px;
+    width: 104px;
+    height: 104px;
+    aspect-ratio: 1 / 1;
+    flex: 0 0 104px;
+    margin-left: -52px;
+    margin-top: -52px;
   }
 }
 

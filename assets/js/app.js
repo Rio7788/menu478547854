@@ -28,8 +28,7 @@
     "Trincomalee": ["Trincomalee", "Kinniya", "Kantale", "Mutur", "Nilaveli", "Uppuveli", "Kuchchaveli"],
     "Vavuniya": ["Vavuniya", "Nedunkeni", "Cheddikulam", "Omanthai", "Settikulam", "Puliyankulam"]
   };
-  
-  
+
   const DISTRICT_COORDS = {
     "Ampara": { lat: 7.2975, lng: 81.6820 },
     "Anuradhapura": { lat: 8.3114, lng: 80.4037 },
@@ -72,44 +71,6 @@
     "Unawatuna": { lat: 6.0174, lng: 80.2489 },
     "Hikkaduwa": { lat: 6.1395, lng: 80.1063 }
   };
-
-  const HERO_SHOWCASE_DISHES = [
-    {
-      id: "showcase-kottu",
-      label: "Cheese Kottu",
-      query: "Kottu",
-      image: "./assets/images/menu-kottu.jpg",
-      remoteFallback: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=500&q=80"
-    },
-    {
-      id: "showcase-rice",
-      label: "Rice & Curry",
-      query: "Rice & Curry",
-      image: "./assets/images/menu-rice.jpg",
-      remoteFallback: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=500&q=80"
-    },
-    {
-      id: "showcase-hoppers",
-      label: "Egg Hoppers",
-      query: "Hoppers",
-      image: "./assets/images/menu-hoppers.jpg",
-      remoteFallback: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=500&q=80"
-    },
-    {
-      id: "showcase-crab",
-      label: "Jaffna Crab",
-      query: "Crab",
-      image: "./assets/images/menu-crab.jpg",
-      remoteFallback: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=500&q=80"
-    },
-    {
-      id: "showcase-polroti",
-      label: "Pol Roti",
-      query: "Pol Roti",
-      image: "./assets/images/menu-polroti.jpg",
-      remoteFallback: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=500&q=80"
-    }
-  ];
 
   const SAMPLE_RESTAURANTS = [
     {
@@ -553,31 +514,7 @@
     { id: "Tea & Short Eats", label: "Tea & Short Eats", icon: "coffee", aliases: ["tea", "cutlet", "rolls", "short eats", "තේ"] }
   ];
 
-  const DEFAULT_MOST_VIEWED_LIMIT = 3;
-
-  const STORAGE_KEYS = {
-    THEME: "ceylontable_theme",
-    VIEW_MODE: "ceylontable_view_mode",
-    VIEWED_SHOPS: "ceylontable_session_viewed"
-  };
-
-  const state = {
-    locationMode: "all",        // "all" | "gps" | "district" | "town"
-    selectedDistrict: "",
-    selectedTown: "",
-    referenceCoords: null,
-    searchTab: "all",           // "all" | "dishes" | "restaurants"
-    activeFilter: "most_viewed",// default initial state displays only most-viewed restaurant(s)
-    activeDishFilter: "all",
-    viewMode: "large",          // "list" | "compact" | "large"
-    keyword: "",
-    activeSuggestionIdx: -1,
-    currentSuggestions: [],
-    shops: [],
-    sessionViewedIds: new Set()
-  };
-
- const TIME_OF_DAY_SHOWCASE_DISHES = {
+  const TIME_OF_DAY_SHOWCASE_DISHES = {
     morning: [
       {
         alt: "Sri Lankan Milk Rice Kiribath",
@@ -659,6 +596,30 @@
         remoteFallback: "https://images.unsplash.com/photo-1551504734-5ee1c4a1479b?auto=format&fit=crop&w=500&q=80"
       }
     ]
+  };
+
+  const DEFAULT_MOST_VIEWED_LIMIT = 3;
+
+  const STORAGE_KEYS = {
+    THEME: "ceylontable_theme",
+    VIEW_MODE: "ceylontable_view_mode",
+    VIEWED_SHOPS: "ceylontable_session_viewed"
+  };
+
+  const state = {
+    locationMode: "all",        // "all" | "gps" | "district" | "town"
+    selectedDistrict: "",
+    selectedTown: "",
+    referenceCoords: null,
+    searchTab: "all",           // "all" | "dishes" | "restaurants"
+    activeFilter: "most_viewed",// default initial state displays only most-viewed restaurant(s)
+    activeDishFilter: "all",
+    viewMode: "large",          // "list" | "compact" | "large"
+    keyword: "",
+    activeSuggestionIdx: -1,
+    currentSuggestions: [],
+    shops: [],
+    sessionViewedIds: new Set()
   };
 
   const showcaseState = {
@@ -1121,16 +1082,18 @@
   function updateMobileShowcaseGeometry(itemsPerSet) {
     const track = document.getElementById("heroMobileTrack");
     if (!track) return;
-    const total = track.children.length;
-    if (total <= itemsPerSet) {
-      showcaseState.mobileSetWidth = track.scrollWidth;
-      return;
+    const children = track.children;
+    if (children.length > itemsPerSet) {
+      const stride = children[itemsPerSet].offsetLeft - children[0].offsetLeft;
+      if (stride > 0) {
+        showcaseState.mobileSetWidth = stride;
+        if (showcaseState.mobileOffsetX === 0) {
+          showcaseState.mobileOffsetX = -stride;
+        }
+        return;
+      }
     }
-    const sets = total / itemsPerSet;
-    showcaseState.mobileSetWidth = track.scrollWidth / sets;
-    if (showcaseState.mobileOffsetX === 0 && showcaseState.mobileSetWidth > 0) {
-      showcaseState.mobileOffsetX = -showcaseState.mobileSetWidth;
-    }
+    showcaseState.mobileSetWidth = track.scrollWidth;
   }
 
   function updateMobileLoopFrame(dt, reducedMotion) {
@@ -1141,8 +1104,12 @@
     const children = Array.from(track.children);
     if (children.length === 0) return;
 
+    if (showcaseState.mobileSetWidth <= 0) {
+      updateMobileShowcaseGeometry(5);
+    }
+
     if (!reducedMotion && showcaseState.mobileSetWidth > 0) {
-      showcaseState.mobileOffsetX -= 34 * dt;
+      showcaseState.mobileOffsetX -= 38 * dt;
       const setW = showcaseState.mobileSetWidth;
       while (showcaseState.mobileOffsetX <= -2 * setW) showcaseState.mobileOffsetX += setW;
       while (showcaseState.mobileOffsetX > -setW) showcaseState.mobileOffsetX -= setW;
@@ -1170,6 +1137,10 @@
     }
   }
 
+  /* Desktop / PC Quarter-Arc Edge Orbit:
+     Center focus is on the left/inner side of the circle (angle = Math.PI),
+     so dishes enter smoothly along the arc, focus at the middle-left edge,
+     and descend/exit smoothly along the lower arc with a small edge peek. */
   function updateDesktopOrbitFrame(dt, reducedMotion) {
     const orbitEl = document.getElementById("heroDesktopOrbit");
     const itemsWrap = document.getElementById("heroOrbitItems");
@@ -1179,10 +1150,10 @@
     if (children.length === 0) return;
 
     if (!reducedMotion) {
-      showcaseState.orbitAngle += 0.2 * dt;
+      showcaseState.orbitAngle += 0.22 * dt;
     }
 
-    const size = orbitEl.offsetWidth || 480;
+    const size = orbitEl.offsetWidth || 560;
     const cx = size / 2;
     const cy = size / 2;
     const radius = size / 2;
@@ -1190,23 +1161,11 @@
 
     let closestIdx = 0;
     let smallestDiff = Infinity;
+    const angles = [];
 
     for (let i = 0; i < children.length; i++) {
       const angle = showcaseState.orbitAngle + i * step;
-      const x = cx + radius * Math.cos(angle);
-      const y = cy + radius * Math.sin(angle);
-
-      // Orbit around circular track and counter-rotate (-angle) to keep food strictly upright
-      const deg = (angle * 180) / Math.PI;
-      children[i].style.transform =
-        "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) rotate(" + deg.toFixed(2) + "deg)";
-      const circleEl = children[i].querySelector(".showcase-dish-circle");
-      if (circleEl) {
-        const focusScale = children[i].classList.contains("is-focused") ? 1.15 : 1;
-        circleEl.style.transform = "rotate(" + (-deg).toFixed(2) + "deg) scale(" + focusScale + ")";
-      }
-
-      // Focal point is at 9 o'clock (angle = Math.PI, facing hero text)
+      angles.push(angle);
       const diff = Math.abs(Math.atan2(Math.sin(angle - Math.PI), Math.cos(angle - Math.PI)));
       if (diff < smallestDiff) {
         smallestDiff = diff;
@@ -1215,7 +1174,22 @@
     }
 
     for (let i = 0; i < children.length; i++) {
-      children[i].classList.toggle("is-focused", i === closestIdx);
+      const angle = angles[i];
+      const x = cx + radius * Math.cos(angle);
+      const y = cy + radius * Math.sin(angle);
+      const isFocused = i === closestIdx;
+      const scaleVal = isFocused ? 1.15 : 0.94;
+      const opacityVal = isFocused ? 1 : 0.72;
+
+      children[i].classList.toggle("is-focused", isFocused);
+      children[i].style.opacity = String(opacityVal);
+      children[i].style.transform =
+        "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) scale(" + scaleVal.toFixed(3) + ")";
+
+      const imgEl = children[i].querySelector(".showcase-dish-img");
+      if (imgEl) {
+        imgEl.style.transform = "rotate(0deg)";
+      }
     }
   }
 
@@ -1535,7 +1509,6 @@
 
   /* =========================================================
      "Near" Location Picker: GPS First + Single Combined Combobox
-     (Shows ONLY 25 Districts when empty; matches Districts + Towns when typing)
      ========================================================= */
   function openNearModal() {
     const modal = document.getElementById("nearModal");
