@@ -28,7 +28,8 @@
     "Trincomalee": ["Trincomalee", "Kinniya", "Kantale", "Mutur", "Nilaveli", "Uppuveli", "Kuchchaveli"],
     "Vavuniya": ["Vavuniya", "Nedunkeni", "Cheddikulam", "Omanthai", "Settikulam", "Puliyankulam"]
   };
-
+  
+  
   const DISTRICT_COORDS = {
     "Ampara": { lat: 7.2975, lng: 81.6820 },
     "Anuradhapura": { lat: 8.3114, lng: 80.4037 },
@@ -1137,10 +1138,6 @@
     }
   }
 
-  /* Desktop / PC Quarter-Arc Edge Orbit:
-     Center focus is on the left/inner side of the circle (angle = Math.PI),
-     so dishes enter smoothly along the arc, focus at the middle-left edge,
-     and descend/exit smoothly along the lower arc with a small edge peek. */
   function updateDesktopOrbitFrame(dt, reducedMotion) {
     const orbitEl = document.getElementById("heroDesktopOrbit");
     const itemsWrap = document.getElementById("heroOrbitItems");
@@ -1150,10 +1147,10 @@
     if (children.length === 0) return;
 
     if (!reducedMotion) {
-      showcaseState.orbitAngle += 0.22 * dt;
+      showcaseState.orbitAngle += 0.19 * dt;
     }
 
-    const size = orbitEl.offsetWidth || 560;
+    const size = orbitEl.offsetWidth || 500;
     const cx = size / 2;
     const cy = size / 2;
     const radius = size / 2;
@@ -1177,18 +1174,15 @@
       const angle = angles[i];
       const x = cx + radius * Math.cos(angle);
       const y = cy + radius * Math.sin(angle);
-      const isFocused = i === closestIdx;
-      const scaleVal = isFocused ? 1.15 : 0.94;
-      const opacityVal = isFocused ? 1 : 0.72;
+      const deg = (angle * 180) / Math.PI;
 
-      children[i].classList.toggle("is-focused", isFocused);
-      children[i].style.opacity = String(opacityVal);
+      children[i].classList.toggle("is-focused", i === closestIdx);
       children[i].style.transform =
-        "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) scale(" + scaleVal.toFixed(3) + ")";
+        "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) rotate(" + deg.toFixed(2) + "deg)";
 
       const imgEl = children[i].querySelector(".showcase-dish-img");
       if (imgEl) {
-        imgEl.style.transform = "rotate(0deg)";
+        imgEl.style.transform = "rotate(" + (-deg).toFixed(2) + "deg)";
       }
     }
   }

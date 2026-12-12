@@ -528,7 +528,7 @@ svg.lucide {
   padding: 0;
   pointer-events: none;
   user-select: none;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.35s ease;
 }
 
 .showcase-dish-circle {
@@ -541,7 +541,7 @@ svg.lucide {
   background: transparent;
   display: grid;
   place-items: center;
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .showcase-dish-img {
@@ -551,7 +551,7 @@ svg.lucide {
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
-  border: 2px solid rgba(255, 255, 255, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.42);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58);
   will-change: transform;
   transition: border-color 0.28s ease, box-shadow 0.28s ease;
@@ -575,12 +575,12 @@ svg.lucide {
 }
 
 .showcase-dish.is-focused .showcase-dish-circle {
-  transform: scale(1.16);
+  transform: scale(1.15);
 }
 
 .showcase-dish.is-focused .showcase-dish-img {
   border-color: #ffffff;
-  box-shadow: 0 14px 34px rgba(249, 115, 22, 0.45);
+  box-shadow: 0 14px 34px rgba(249, 115, 22, 0.42);
 }
 
 .showcase-dish.is-focused .dish-orbit-ring {
@@ -657,10 +657,9 @@ svg.lucide {
   }
 }
 
-/* Desktop / PC View (>= 920px): Quarter-Arc Along Right Edge Safely Below Navbar */
 @media (min-width: 920px) {
   .hero-section {
-    padding: 86px 0 54px;
+    padding: 84px 0 46px;
   }
 
   .hero-content-col {
@@ -685,14 +684,12 @@ svg.lucide {
     z-index: 5;
   }
 
-  /* Places a large circle so its left/inner quarter-arc curves smoothly along the right viewport edge,
-     staying strictly below the 66px fixed header and never overlapping the left text column */
   .hero-desktop-orbit {
-    --orbit-size: clamp(460px, calc(100dvh - 150px), 620px);
+    --orbit-size: clamp(400px, calc(100dvh - 165px), 560px);
     display: block;
     position: absolute;
-    top: calc(50% + 26px);
-    right: calc(var(--orbit-size) * -0.34);
+    top: calc(50% + 32px);
+    right: calc(var(--orbit-size) * -0.58);
     width: var(--orbit-size);
     height: var(--orbit-size);
     transform: translateY(-50%);
@@ -719,33 +716,36 @@ svg.lucide {
     position: absolute;
     top: 0;
     left: 0;
-    width: 96px;
-    height: 96px;
-    aspect-ratio: 1 / 1;
-    flex: 0 0 96px;
-    margin-left: -48px;
-    margin-top: -48px;
+    width: 92px;
+    height: 92px;
+    flex: 0 0 92px;
+    margin-left: -46px;
+    margin-top: -46px;
+    opacity: 0.78;
     will-change: transform, opacity;
+  }
+
+  .hero-orbit-items .showcase-dish.is-focused {
+    opacity: 1;
   }
 }
 
 @media (min-width: 1200px) {
   .hero-content-col {
-    max-width: 580px;
+    max-width: 600px;
   }
 
   .hero-desktop-orbit {
-    --orbit-size: clamp(500px, calc(100dvh - 140px), 680px);
-    right: calc(var(--orbit-size) * -0.31);
+    --orbit-size: clamp(440px, calc(100dvh - 155px), 600px);
+    right: calc(var(--orbit-size) * -0.56);
   }
 
   .hero-orbit-items .showcase-dish {
-    width: 104px;
-    height: 104px;
-    aspect-ratio: 1 / 1;
-    flex: 0 0 104px;
-    margin-left: -52px;
-    margin-top: -52px;
+    width: 102px;
+    height: 102px;
+    flex: 0 0 102px;
+    margin-left: -51px;
+    margin-top: -51px;
   }
 }
 
