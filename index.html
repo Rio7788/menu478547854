@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CeylonTable | Island-Wide Restaurant &amp; Food Discovery — Sri Lanka</title>
-  <meta name="description" content="Discover restaurants and local Sri Lankan dishes across all 25 districts with Normal & Full LKR pricing, GPS nearest sorting, ratings, and Google Maps directions." />
+  <meta name="description" content="Discover restaurants and local Sri Lankan dishes across all 25 districts with Normal &amp; Full LKR pricing, GPS nearest sorting, ratings, and Google Maps directions." />
+  <meta name="theme-color" content="#0e0f11" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23ea580c%27/%3E%3Cpath d=%27M22 16v12a4 4 0 0 0 4 4v16M30 16v12a4 4 0 0 1-4 4M42 16c-5 3-6 9-6 15h6v17%27 fill=%27none%27 stroke=%27white%27 stroke-width=%274%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -56,6 +58,8 @@
           src="./assets/images/hero-evening-night.jpg"
           alt=""
           class="hero-bg-image"
+          fetchpriority="high"
+          decoding="async"
         />
         <div class="hero-dark-overlay"></div>
       </div>
@@ -112,7 +116,10 @@
         </div>
       </div>
 
-      
+      <!-- Desktop (>= 920px) vertical food showcase along the right edge. Decorative only. -->
+      <div id="heroDesktopOrbit" class="hero-desktop-orbit" aria-hidden="true">
+        <div id="heroDesktopTrack" class="hero-desktop-track"></div>
+      </div>
 
       <a href="#searchSection" class="hero-scroll-cue hero-scroll-cue-desktop">
         <span>Scroll to explore street eats</span>
@@ -356,7 +363,7 @@
 
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js"></script>
   <script src="./assets/js/app.js"></script>
   <script src="./assets/js/owner.js"></script>
 </body>

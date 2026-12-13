@@ -206,7 +206,7 @@
           description: "Lacy fermented rice-flour hoppers with soft-centered egg, lunumiris, and seeni sambol.",
           normalPrice: 750,
           fullPrice: 1150,
-          image: "./assets/images/menu-hoppers.jpg",
+          image: "./assets/images/menu-egghoppers.jpg",
           remoteFallback: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80"
         }
       ]
@@ -556,7 +556,7 @@
       },
       {
         alt: "Traditional Lamprais",
-        image: "./assets/images/menu-lamprais.jpg",
+        image: "./assets/images/menu-Faluda.jpg",
         remoteFallback: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=500&q=80"
       },
       {
@@ -623,15 +623,53 @@
     sessionViewedIds: new Set()
   };
 
-  const showcaseState = {
-    itemCount: 0,
-    itemStride: 0,
-    currentIdx: 0,
-    phase: "pause",
-    elapsedMs: 0,
-    lastFrameTs: 0,
-    rafId: null
+  /* Two decorative food loops share one engine:
+       - mobile/tablet (< 920px): horizontal, in the hero content column
+       - desktop (>= 920px): vertical arc along the hero's right edge
+     Only the loop that matches the current viewport runs. */
+  const DESKTOP_MQ = "(min-width: 920px)";
+
+  const showcaseLoops = {
+    mobile: {
+      boxId: "heroMobileShowcase",
+      trackId: "heroMobileTrack",
+      axis: "x",
+      arc: false,
+      pauseMs: 1000,
+      stepMs: 520,
+      built: false,
+      itemCount: 0,
+      currentIdx: 0,
+      phase: "pause",
+      elapsedMs: 0
+    },
+    desktop: {
+      boxId: "heroDesktopOrbit",
+      trackId: "heroDesktopTrack",
+      axis: "y",
+      arc: true,
+      pauseMs: 1200,
+      stepMs: 640,
+      built: false,
+      itemCount: 0,
+      currentIdx: 0,
+      phase: "pause",
+      elapsedMs: 0
+    }
   };
+
+  const showcaseRuntime = {
+    rafId: null,
+    lastFrameTs: 0,
+    heroVisible: true,
+    reducedMotion: false
+  };
+
+  /* MediaQueryList.addEventListener is missing on Safari < 14 (addListener is the old name). */
+  function onMediaChange(mql, handler) {
+    if (typeof mql.addEventListener === "function") mql.addEventListener("change", handler);
+    else if (typeof mql.addListener === "function") mql.addListener(handler);
+  }
 
   function lucideIcon(name, extraClass) {
     return "<i data-lucide='" + escapeHtml(name) + "' class='icon " + escapeHtml(extraClass || "icon-xs") + "' aria-hidden='true'></i>";
@@ -645,9 +683,9 @@
 
   function trackGA4Event(eventName, params) {
     if (typeof window.gtag === "function") {
-      window.gtag("event", eventName, Object.assign({
-        send_to: window.GA4_MEASUREMENT_ID
-      }, params || {}));
+      const payload = Object.assign({}, params || {});
+      if (window.GA4_MEASUREMENT_ID) payload.send_to = window.GA4_MEASUREMENT_ID;
+      window.gtag("event", eventName, payload);
     }
   }
 
@@ -910,6 +948,16 @@
         drawer.hidden = !willShow;
         mobileBtn.setAttribute("aria-expanded", String(willShow));
       });
+      const closeDrawer = function () {
+        drawer.hidden = true;
+        mobileBtn.setAttribute("aria-expanded", "false");
+      };
+      onMediaChange(window.matchMedia("(min-width: 720px)"), function (e) {
+        if (e.matches) closeDrawer();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !drawer.hidden) closeDrawer();
+      });
       drawer.querySelectorAll("a.drawer-link").forEach(function (a) {
         a.addEventListener("click", function (e) {
           drawer.hidden = true;
@@ -923,6 +971,22 @@
     }
   }
 
+  /* Lock page scroll while any modal overlay is open (menu, item, near picker, owner portal). */
+  function initModalScrollLock() {
+    const overlays = Array.prototype.slice.call(document.querySelectorAll(".modal-overlay"));
+    if (overlays.length === 0 || typeof window.MutationObserver !== "function") return;
+
+    function sync() {
+      const anyOpen = overlays.some(function (el) { return !el.hidden; });
+      document.documentElement.style.overflow = anyOpen ? "hidden" : "";
+    }
+    const observer = new window.MutationObserver(sync);
+    overlays.forEach(function (el) {
+      observer.observe(el, { attributes: true, attributeFilter: ["hidden"] });
+    });
+    sync();
+  }
+
   function renderThemeButtonIcon(theme) {
     const toggle = document.getElementById("themeToggle");
     if (!toggle) return;
@@ -931,8 +995,11 @@
   }
 
   function initTheme() {
-    const saved = localStorage.getItem(STORAGE_KEYS.THEME);
-    const theme = saved || "dark";
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEYS.THEME);
+    } catch (e) {}
+    const theme = saved === "light" || saved === "dark" ? saved : "dark";
     document.documentElement.setAttribute("data-theme", theme);
     renderThemeButtonIcon(theme);
 
@@ -942,14 +1009,19 @@
         const current = document.documentElement.getAttribute("data-theme");
         const next = current === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem(STORAGE_KEYS.THEME, next);
+        try {
+          localStorage.setItem(STORAGE_KEYS.THEME, next);
+        } catch (err) {}
         renderThemeButtonIcon(next);
       });
     }
   }
 
   function initViewMode() {
-    const saved = localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
+    } catch (e) {}
     if (saved === "list" || saved === "compact" || saved === "large") {
       state.viewMode = saved;
     }
@@ -1054,6 +1126,7 @@
         btn.addEventListener("click", function () {
           const q = btn.getAttribute("data-mood-query") || "";
           state.keyword = q;
+          dropSuggestionReference();
           state.searchTab = "all";
           const input = document.getElementById("keywordSearch");
           if (input) input.value = q;
@@ -1086,26 +1159,61 @@
     return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
-  function getCenteredOffsetForIndex(box, children, idx) {
-    if (!box || !children || !children[idx]) return 0;
-    const item = children[idx];
-    return box.clientWidth / 2 - (item.offsetLeft + item.offsetWidth / 2);
+  function isDesktopViewport() {
+    return window.matchMedia(DESKTOP_MQ).matches;
   }
 
-  function applyMobileTrackFocus(box, track) {
-    const children = track.children;
-    const boxRect = box.getBoundingClientRect();
-    const centerX = boxRect.left + boxRect.width / 2;
+  function getActiveLoop() {
+    return isDesktopViewport() ? showcaseLoops.desktop : showcaseLoops.mobile;
+  }
+
+  function loopEls(loop) {
+    return {
+      box: document.getElementById(loop.boxId),
+      track: document.getElementById(loop.trackId)
+    };
+  }
+
+  /* Offset (px) that centres children[idx] inside the box along the loop's axis. */
+  function getCenteredOffsetForIndex(loop, box, children, idx) {
+    const item = children[idx];
+    if (!box || !item) return 0;
+    return loop.axis === "y"
+      ? box.clientHeight / 2 - (item.offsetTop + item.offsetHeight / 2)
+      : box.clientWidth / 2 - (item.offsetLeft + item.offsetWidth / 2);
+  }
+
+  function setTrackOffset(loop, track, offset) {
+    track.style.transform = loop.axis === "y"
+      ? "translate3d(0, " + offset.toFixed(2) + "px, 0)"
+      : "translate3d(" + offset.toFixed(2) + "px, 0, 0)";
+  }
+
+  /* Marks the item closest to the box centre as focused. On the desktop loop it also bends
+     the column into an arc (items drift right the further they are from the centre). */
+  function applyTrackFocus(loop, box, children, offset) {
+    const half = (loop.axis === "y" ? box.clientHeight : box.clientWidth) / 2;
+    const ARC_RADIUS = 640;
     let closestIdx = 0;
     let minDist = Infinity;
 
     for (let i = 0; i < children.length; i++) {
-      const rect = children[i].getBoundingClientRect();
-      const itemCenter = rect.left + rect.width / 2;
-      const dist = Math.abs(itemCenter - centerX);
+      const el = children[i];
+      const pos = loop.axis === "y" ? el.offsetTop : el.offsetLeft;
+      const size = loop.axis === "y" ? el.offsetHeight : el.offsetWidth;
+      const signed = offset + pos + size / 2 - half;
+      const dist = Math.abs(signed);
+
       if (dist < minDist) {
         minDist = dist;
         closestIdx = i;
+      }
+
+      if (loop.arc) {
+        const d = Math.min(dist, ARC_RADIUS * 0.9);
+        // Capped so dishes far from the centre never slide past the edge of the orbit box.
+        const sag = Math.min(ARC_RADIUS - Math.sqrt(ARC_RADIUS * ARC_RADIUS - d * d), 100);
+        el.style.transform = "translate3d(" + sag.toFixed(1) + "px, 0, 0)";
       }
     }
 
@@ -1114,131 +1222,143 @@
     }
   }
 
-  function updateMobileShowcaseGeometry() {
-    const box = document.getElementById("heroMobileShowcase");
-    const track = document.getElementById("heroMobileTrack");
-    if (!box || !track || window.innerWidth >= 920) return;
-
+  function holdLoopAt(loop, box, track, idx) {
     const children = track.children;
-    if (children.length < 2) return;
-
-    const stride = children[1].offsetLeft - children[0].offsetLeft;
-    if (stride > 0) {
-      showcaseState.itemStride = stride;
-    }
-
-    const offset = getCenteredOffsetForIndex(box, children, showcaseState.currentIdx);
-    track.style.transform = "translate3d(" + offset.toFixed(2) + "px, 0, 0)";
-    applyMobileTrackFocus(box, track);
+    const offset = getCenteredOffsetForIndex(loop, box, children, idx);
+    setTrackOffset(loop, track, offset);
+    applyTrackFocus(loop, box, children, offset);
   }
 
-  function updateMobileLoopFrame(dt, reducedMotion) {
-    const box = document.getElementById("heroMobileShowcase");
-    const track = document.getElementById("heroMobileTrack");
-    if (!box || !track || window.innerWidth >= 920) return;
+  function updateLoopGeometry() {
+    const loop = getActiveLoop();
+    const els = loopEls(loop);
+    if (!els.box || !els.track || !loop.built || els.track.children.length < 2) return;
+    holdLoopAt(loop, els.box, els.track, loop.currentIdx);
+  }
+
+  function updateLoopFrame(loop, dt) {
+    const els = loopEls(loop);
+    const box = els.box;
+    const track = els.track;
+    if (!box || !track || !loop.built) return;
 
     const children = track.children;
-    const count = showcaseState.itemCount;
+    const count = loop.itemCount;
     if (children.length === 0 || count === 0) return;
 
-    if (showcaseState.itemStride <= 0) {
-      updateMobileShowcaseGeometry();
-      if (showcaseState.itemStride <= 0) return;
-    }
-
-    if (reducedMotion) {
-      const staticOffset = getCenteredOffsetForIndex(box, children, count);
-      track.style.transform = "translate3d(" + staticOffset.toFixed(2) + "px, 0, 0)";
-      applyMobileTrackFocus(box, track);
+    if (showcaseRuntime.reducedMotion) {
+      holdLoopAt(loop, box, track, count);
       return;
     }
 
-    const PAUSE_MS = 1000;
-    const STEP_MS = 520;
-    showcaseState.elapsedMs += dt * 1000;
+    loop.elapsedMs += dt * 1000;
 
-    if (showcaseState.phase === "pause") {
-      if (showcaseState.elapsedMs >= PAUSE_MS) {
-        showcaseState.elapsedMs -= PAUSE_MS;
-        showcaseState.phase = "step";
+    if (loop.phase === "pause") {
+      if (loop.elapsedMs >= loop.pauseMs) {
+        loop.elapsedMs -= loop.pauseMs;
+        loop.phase = "step";
       } else {
-        const holdOffset = getCenteredOffsetForIndex(box, children, showcaseState.currentIdx);
-        track.style.transform = "translate3d(" + holdOffset.toFixed(2) + "px, 0, 0)";
-        applyMobileTrackFocus(box, track);
+        holdLoopAt(loop, box, track, loop.currentIdx);
         return;
       }
     }
 
-    if (showcaseState.phase === "step") {
-      const progress = Math.min(showcaseState.elapsedMs / STEP_MS, 1);
+    if (loop.phase === "step") {
+      const progress = Math.min(loop.elapsedMs / loop.stepMs, 1);
       const eased = easeInOutCubic(progress);
-      const fromOffset = getCenteredOffsetForIndex(box, children, showcaseState.currentIdx);
-      const toOffset = getCenteredOffsetForIndex(box, children, showcaseState.currentIdx + 1);
+      const fromOffset = getCenteredOffsetForIndex(loop, box, children, loop.currentIdx);
+      const toOffset = getCenteredOffsetForIndex(loop, box, children, loop.currentIdx + 1);
       const currentOffset = fromOffset + (toOffset - fromOffset) * eased;
 
-      track.style.transform = "translate3d(" + currentOffset.toFixed(2) + "px, 0, 0)";
-      applyMobileTrackFocus(box, track);
+      setTrackOffset(loop, track, currentOffset);
+      applyTrackFocus(loop, box, children, currentOffset);
 
       if (progress >= 1) {
-        showcaseState.currentIdx += 1;
-        if (showcaseState.currentIdx >= count * 2) {
-          showcaseState.currentIdx -= count;
-          const wrappedOffset = getCenteredOffsetForIndex(box, children, showcaseState.currentIdx);
-          track.style.transform = "translate3d(" + wrappedOffset.toFixed(2) + "px, 0, 0)";
+        loop.currentIdx += 1;
+        if (loop.currentIdx >= count * 2) {
+          // Jump back one set (visually identical) so the loop never runs out of items.
+          loop.currentIdx -= count;
+          holdLoopAt(loop, box, track, loop.currentIdx);
         }
-        showcaseState.elapsedMs = 0;
-        showcaseState.phase = "pause";
+        loop.elapsedMs = 0;
+        loop.phase = "pause";
       }
     }
   }
 
+  function buildLoopIfNeeded(loop, dishes) {
+    if (loop.built) return;
+    const track = document.getElementById(loop.trackId);
+    if (!track) return;
+
+    // Three copies of the dish list so the loop can wrap seamlessly.
+    track.innerHTML = [dishes, dishes, dishes].map(function (group) {
+      return group.map(buildShowcaseDishHtml).join("");
+    }).join("");
+    bindImageFallbacks(track);
+
+    loop.itemCount = dishes.length;
+    loop.currentIdx = dishes.length;
+    loop.phase = "pause";
+    loop.elapsedMs = 0;
+    loop.built = true;
+  }
+
   function initHeroShowcase() {
-    const mobileTrack = document.getElementById("heroMobileTrack");
-    if (!mobileTrack) return;
+    const hasAnyTrack = document.getElementById("heroMobileTrack") || document.getElementById("heroDesktopTrack");
+    if (!hasAnyTrack) return;
 
     const mood = getTimeMoodConfig();
     const activeDishes = TIME_OF_DAY_SHOWCASE_DISHES[mood.period] || TIME_OF_DAY_SHOWCASE_DISHES.evening;
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let reducedMotion = motionQuery.matches;
+    showcaseRuntime.reducedMotion = motionQuery.matches;
+    onMediaChange(motionQuery, function (e) {
+      showcaseRuntime.reducedMotion = e.matches;
+    });
 
-    const sets = [activeDishes, activeDishes, activeDishes];
-    mobileTrack.innerHTML = sets.map(function (group) {
-      return group.map(buildShowcaseDishHtml).join("");
-    }).join("");
-    bindImageFallbacks(mobileTrack);
+    // Build only the loop for the current viewport (the other one stays empty, so its images are never fetched).
+    function activateForViewport() {
+      buildLoopIfNeeded(getActiveLoop(), activeDishes);
+      updateLoopGeometry();
+    }
+    activateForViewport();
 
-    showcaseState.itemCount = activeDishes.length;
-    showcaseState.currentIdx = activeDishes.length;
-    showcaseState.phase = "pause";
-    showcaseState.elapsedMs = 0;
+    window.addEventListener("resize", updateLoopGeometry, { passive: true });
+    onMediaChange(window.matchMedia(DESKTOP_MQ), activateForViewport);
 
-    updateMobileShowcaseGeometry();
-    window.addEventListener("resize", updateMobileShowcaseGeometry, { passive: true });
-
-    if (typeof motionQuery.addEventListener === "function") {
-      motionQuery.addEventListener("change", function (e) {
-        reducedMotion = e.matches;
-      });
+    // Pause the loop and the CSS hero animations while the hero is scrolled out of view.
+    const heroSection = document.querySelector(".hero-section");
+    if (heroSection && typeof window.IntersectionObserver === "function") {
+      new window.IntersectionObserver(function (entries) {
+        const visible = entries[entries.length - 1].isIntersecting;
+        showcaseRuntime.heroVisible = visible;
+        heroSection.classList.toggle("is-offscreen", !visible);
+      }, { threshold: 0 }).observe(heroSection);
     }
 
     function tick(ts) {
-      if (!showcaseState.lastFrameTs) showcaseState.lastFrameTs = ts;
-      const dt = Math.min((ts - showcaseState.lastFrameTs) / 1000, 0.05);
-      showcaseState.lastFrameTs = ts;
+      if (!showcaseRuntime.lastFrameTs) showcaseRuntime.lastFrameTs = ts;
+      const dt = Math.min((ts - showcaseRuntime.lastFrameTs) / 1000, 0.05);
+      showcaseRuntime.lastFrameTs = ts;
 
-      updateMobileLoopFrame(dt, reducedMotion);
+      if (showcaseRuntime.heroVisible) {
+        updateLoopFrame(getActiveLoop(), dt);
+      }
 
-      showcaseState.rafId = window.requestAnimationFrame(tick);
+      showcaseRuntime.rafId = window.requestAnimationFrame(tick);
     }
 
-    showcaseState.rafId = window.requestAnimationFrame(tick);
+    showcaseRuntime.rafId = window.requestAnimationFrame(tick);
   }
 
   /* =========================================================
      Live Autocomplete Suggestions Engine
      ========================================================= */
+  let suggestionCatalogCache = null;
+
   function buildSuggestionCatalog() {
+    if (suggestionCatalogCache) return suggestionCatalogCache;
     const catalog = [];
     const seen = new Set();
 
@@ -1315,6 +1435,7 @@
       });
     });
 
+    suggestionCatalogCache = catalog;
     return catalog;
   }
 
@@ -1758,6 +1879,12 @@
     renderDiscovery();
   }
 
+  /* A town/district chosen from the search suggestions sets a temporary distance reference.
+     Drop it as soon as the keyword changes, unless the person set a real "Near" location. */
+  function dropSuggestionReference() {
+    if (state.locationMode === "all") state.referenceCoords = null;
+  }
+
   function updateClearKeywordBtn() {
     const btn = document.getElementById("clearKeywordBtn");
     if (btn) btn.hidden = state.keyword.trim() === "";
@@ -1941,6 +2068,65 @@
     );
   }
 
+  let lastGridHtml = "";
+
+  /* Returns false when the grid already shows exactly this markup (e.g. typing "ko" -> "kot" with the same results). */
+  function setGridHtml(grid, html) {
+    if (html === lastGridHtml && grid.children.length > 0) return false;
+    lastGridHtml = html;
+    grid.innerHTML = html;
+    return true;
+  }
+
+  let scrollRevealObserver = null;
+
+  function getScrollRevealObserver() {
+    if (scrollRevealObserver) return scrollRevealObserver;
+    if (typeof window.IntersectionObserver !== "function") return null;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+
+    scrollRevealObserver = new window.IntersectionObserver(function (entries, observer) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        el.classList.add("is-revealed");
+        observer.unobserve(el);
+
+        const delay = parseFloat(el.style.transitionDelay) || 0;
+        setTimeout(function () {
+          el.classList.remove("scroll-reveal", "is-revealed");
+          el.style.transitionDelay = "";
+        }, delay + 560);
+      });
+    }, {
+      threshold: 0.03,
+      rootMargin: "0px 0px -16px 0px"
+    });
+
+    return scrollRevealObserver;
+  }
+
+  function observeScrollReveal(elements, stagger) {
+    const observer = getScrollRevealObserver();
+    if (!observer || !elements) return;
+
+    Array.prototype.forEach.call(elements, function (el, idx) {
+      if (!el || el.classList.contains("scroll-reveal")) return;
+      if (stagger) {
+        el.style.transitionDelay = Math.min((idx % 6) * 55, 220) + "ms";
+      }
+      el.classList.add("scroll-reveal");
+      observer.observe(el);
+    });
+  }
+
+  function initScrollReveal() {
+    const targets = document.querySelectorAll(
+      ".below-hero-search-card, .filter-toolbar, .results-header-row, .empty-state, .site-footer"
+    );
+    observeScrollReveal(targets, false);
+  }
+
   function bindGridCardEvents(grid) {
     grid.querySelectorAll(".shop-card").forEach(function (card) {
       card.addEventListener("click", function (e) {
@@ -1967,6 +2153,11 @@
         }
       });
     });
+
+    observeScrollReveal(
+      grid.querySelectorAll(".shop-card, .dish-result-card, .discovery-group-header"),
+      true
+    );
   }
 
   function renderDiscovery() {
@@ -2033,16 +2224,18 @@
 
       if (totalShown === 0) {
         grid.innerHTML = "";
+        lastGridHtml = "";
         empty.hidden = false;
         refreshIcons();
         return;
       }
 
       empty.hidden = true;
-      grid.innerHTML = html;
-      bindImageFallbacks(grid);
-      bindGridCardEvents(grid);
-      refreshIcons();
+      if (setGridHtml(grid, html)) {
+        bindImageFallbacks(grid);
+        bindGridCardEvents(grid);
+        refreshIcons();
+      }
       return;
     }
 
@@ -2072,16 +2265,18 @@
 
     if (list.length === 0) {
       grid.innerHTML = "";
+      lastGridHtml = "";
       empty.hidden = false;
       refreshIcons();
       return;
     }
 
     empty.hidden = true;
-    grid.innerHTML = list.map(renderRestaurantCardHtml).join("");
-    bindImageFallbacks(grid);
-    bindGridCardEvents(grid);
-    refreshIcons();
+    if (setGridHtml(grid, list.map(renderRestaurantCardHtml).join(""))) {
+      bindImageFallbacks(grid);
+      bindGridCardEvents(grid);
+      refreshIcons();
+    }
   }
 
   function trackRestaurantView(shopId) {
@@ -2096,7 +2291,13 @@
         shop_name: shop.name,
         district: shop.district
       });
-      renderDiscovery();
+      // Update the counter in place instead of re-rendering the grid behind the open modal.
+      Array.prototype.forEach.call(document.querySelectorAll(".shop-card"), function (card) {
+        if (card.getAttribute("data-shop-id") !== shopId) return;
+        const label = card.querySelector(".view-count-pill > span");
+        if (label) label.textContent = Number(shop.viewCount).toLocaleString() + " views";
+      });
+      lastGridHtml = "";
     }
   }
 
@@ -2277,6 +2478,7 @@
     if (kInput) {
       kInput.addEventListener("input", function () {
         state.keyword = kInput.value;
+        dropSuggestionReference();
         updateClearKeywordBtn();
         renderSearchSuggestions(kInput.value);
         renderDiscovery();
@@ -2326,6 +2528,7 @@
     if (kClear) {
       kClear.addEventListener("click", function () {
         state.keyword = "";
+        dropSuggestionReference();
         if (kInput) {
           kInput.value = "";
           kInput.focus();
@@ -2458,6 +2661,7 @@
     initTheme();
     initViewMode();
     initHeaderScrollAndDrawer();
+    initModalScrollLock();
     bindImageFallbacks(document);
     applyTimeOfDayContext();
     initHeroShowcase();
@@ -2465,6 +2669,7 @@
     updateLocationUI();
     bindGlobalEvents();
     renderDiscovery();
+    initScrollReveal();
     refreshIcons();
     trackGA4Event("page_view", { page_title: "CeylonTable Home" });
   }

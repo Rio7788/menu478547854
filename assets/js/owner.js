@@ -131,8 +131,13 @@
 
   function setCurrentOwner(user) {
     try {
-      if (user) localStorage.setItem(OWNER_STORAGE.CURRENT_USER, JSON.stringify(user));
-      else localStorage.removeItem(OWNER_STORAGE.CURRENT_USER);
+      if (user) {
+        const session = Object.assign({}, user);
+        delete session.passwordHash;
+        localStorage.setItem(OWNER_STORAGE.CURRENT_USER, JSON.stringify(session));
+      } else {
+        localStorage.removeItem(OWNER_STORAGE.CURRENT_USER);
+      }
     } catch (e) {}
   }
 
@@ -377,6 +382,10 @@
 
       document.getElementById("ownerSignupForm").addEventListener("submit", function (e) {
         e.preventDefault();
+        if (!step1El.classList.contains("step-autofill-hidden")) {
+          document.getElementById("nextSignupStepBtn").click();
+          return;
+        }
         const email = document.getElementById("signupEmail").value.trim().toLowerCase();
         const normalizedPhone = u.normalizeSriLankanPhone(document.getElementById("signupPhone").value.trim());
         const pw = pwInput.value;
@@ -542,7 +551,9 @@
 
         owner.shopId = shopId;
         setCurrentOwner(owner);
-        const users = getUsersRegistry().map(function (usr) { return usr.uid === owner.uid ? owner : usr; });
+        const users = getUsersRegistry().map(function (usr) {
+          return usr.uid === owner.uid ? Object.assign({}, usr, { shopId: shopId }) : usr;
+        });
         saveUsersRegistry(users);
 
         ownerState.activeView = "dashboard";
@@ -569,7 +580,7 @@
         const discounted = Math.round(base * 0.5);
         const isSelected = ownerState.selectedPlanId === plan.id;
         return (
-          "<div class='plan-card " + (isSelected ? "selected" : "") + "' data-plan-id='" + plan.id + "'>" +
+          "<div class='plan-card " + (isSelected ? "selected" : "") + "' data-plan-id='" + plan.id + "' role='button' tabindex='0' aria-pressed='" + String(isSelected) + "'>" +
             "<span class='founding-badge'>50% LIFETIME • FOUNDING PARTNER</span>" +
             "<h4 style='margin:0 0 4px;font-family:var(--font-display);'>" + u.escapeHtml(plan.name) + "</h4>" +
             "<div><span class='price-strike'>" + u.formatLKR(base) + "</span><strong>" + u.formatLKR(discounted) + "</strong> <small>/ " + (ownerState.billingCycle === "yearly" ? "yr" : "mo") + "</small></div>" +
@@ -651,15 +662,29 @@
       });
 
       body.querySelectorAll(".plan-card").forEach(function (card) {
-        card.addEventListener("click", function () {
+        function selectPlan() {
           ownerState.selectedPlanId = card.getAttribute("data-plan-id");
           renderOwnerModal();
+        }
+        card.addEventListener("click", selectPlan);
+        card.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectPlan();
+          }
         });
       });
 
       document.getElementById("copyBankBtn").addEventListener("click", function () {
-        if (navigator.clipboard) navigator.clipboard.writeText("8004992144");
-        u.showToast("Bank account number 8004992144 copied!");
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText("8004992144").then(function () {
+            u.showToast("Bank account number 8004992144 copied!");
+          }, function () {
+            u.showToast("Could not copy automatically. Account number: 8004992144");
+          });
+        } else {
+          u.showToast("Copy not supported here. Account number: 8004992144");
+        }
       });
 
       document.getElementById("addOwnerMenuForm").addEventListener("submit", function (e) {
@@ -668,6 +693,11 @@
         const cat = document.getElementById("newItemCat").value.trim();
         const normalP = Number(document.getElementById("newItemNormal").value);
         const fullP = Number(document.getElementById("newItemFull").value);
+        if (!name || !cat || !(normalP >= 50) || !(fullP >= 50)) {
+          u.showToast("Enter a dish name, category and prices of at least Rs. 50.");
+          return;
+        }
+        if (!Array.isArray(shop.menu)) shop.menu = [];
         shop.menu.push({
           id: "owner-m-" + Date.now(),
           name: name,
