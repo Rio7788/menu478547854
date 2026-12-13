@@ -624,8 +624,11 @@
   };
 
   const showcaseState = {
-    mobileOffsetX: 0,
-    mobileSetWidth: 0,
+    itemCount: 0,
+    itemStride: 0,
+    currentIdx: 0,
+    phase: "pause",
+    elapsedMs: 0,
     lastFrameTs: 0,
     rafId: null
   };
@@ -1079,44 +1082,18 @@
     );
   }
 
-  function updateMobileShowcaseGeometry(itemsPerSet) {
-    const track = document.getElementById("heroMobileTrack");
-    if (!track) return;
-    const children = track.children;
-    if (children.length > itemsPerSet) {
-      const stride = children[itemsPerSet].offsetLeft - children[0].offsetLeft;
-      if (stride > 0) {
-        showcaseState.mobileSetWidth = stride;
-        if (showcaseState.mobileOffsetX === 0) {
-          showcaseState.mobileOffsetX = -stride;
-        }
-        return;
-      }
-    }
-    showcaseState.mobileSetWidth = track.scrollWidth;
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
-  function updateMobileLoopFrame(dt, reducedMotion) {
-    const box = document.getElementById("heroMobileShowcase");
-    const track = document.getElementById("heroMobileTrack");
-    if (!box || !track || window.innerWidth >= 920) return;
+  function getCenteredOffsetForIndex(box, children, idx) {
+    if (!box || !children || !children[idx]) return 0;
+    const item = children[idx];
+    return box.clientWidth / 2 - (item.offsetLeft + item.offsetWidth / 2);
+  }
 
-    const children = Array.from(track.children);
-    if (children.length === 0) return;
-
-    if (showcaseState.mobileSetWidth <= 0) {
-      updateMobileShowcaseGeometry(5);
-    }
-
-    if (!reducedMotion && showcaseState.mobileSetWidth > 0) {
-      showcaseState.mobileOffsetX -= 38 * dt;
-      const setW = showcaseState.mobileSetWidth;
-      while (showcaseState.mobileOffsetX <= -2 * setW) showcaseState.mobileOffsetX += setW;
-      while (showcaseState.mobileOffsetX > -setW) showcaseState.mobileOffsetX -= setW;
-
-      track.style.transform = "translate3d(" + showcaseState.mobileOffsetX.toFixed(2) + "px, 0, 0)";
-    }
-
+  function applyMobileTrackFocus(box, track) {
+    const children = track.children;
     const boxRect = box.getBoundingClientRect();
     const centerX = boxRect.left + boxRect.width / 2;
     let closestIdx = 0;
@@ -1137,6 +1114,84 @@
     }
   }
 
+  function updateMobileShowcaseGeometry() {
+    const box = document.getElementById("heroMobileShowcase");
+    const track = document.getElementById("heroMobileTrack");
+    if (!box || !track || window.innerWidth >= 920) return;
+
+    const children = track.children;
+    if (children.length < 2) return;
+
+    const stride = children[1].offsetLeft - children[0].offsetLeft;
+    if (stride > 0) {
+      showcaseState.itemStride = stride;
+    }
+
+    const offset = getCenteredOffsetForIndex(box, children, showcaseState.currentIdx);
+    track.style.transform = "translate3d(" + offset.toFixed(2) + "px, 0, 0)";
+    applyMobileTrackFocus(box, track);
+  }
+
+  function updateMobileLoopFrame(dt, reducedMotion) {
+    const box = document.getElementById("heroMobileShowcase");
+    const track = document.getElementById("heroMobileTrack");
+    if (!box || !track || window.innerWidth >= 920) return;
+
+    const children = track.children;
+    const count = showcaseState.itemCount;
+    if (children.length === 0 || count === 0) return;
+
+    if (showcaseState.itemStride <= 0) {
+      updateMobileShowcaseGeometry();
+      if (showcaseState.itemStride <= 0) return;
+    }
+
+    if (reducedMotion) {
+      const staticOffset = getCenteredOffsetForIndex(box, children, count);
+      track.style.transform = "translate3d(" + staticOffset.toFixed(2) + "px, 0, 0)";
+      applyMobileTrackFocus(box, track);
+      return;
+    }
+
+    const PAUSE_MS = 1000;
+    const STEP_MS = 520;
+    showcaseState.elapsedMs += dt * 1000;
+
+    if (showcaseState.phase === "pause") {
+      if (showcaseState.elapsedMs >= PAUSE_MS) {
+        showcaseState.elapsedMs -= PAUSE_MS;
+        showcaseState.phase = "step";
+      } else {
+        const holdOffset = getCenteredOffsetForIndex(box, children, showcaseState.currentIdx);
+        track.style.transform = "translate3d(" + holdOffset.toFixed(2) + "px, 0, 0)";
+        applyMobileTrackFocus(box, track);
+        return;
+      }
+    }
+
+    if (showcaseState.phase === "step") {
+      const progress = Math.min(showcaseState.elapsedMs / STEP_MS, 1);
+      const eased = easeInOutCubic(progress);
+      const fromOffset = getCenteredOffsetForIndex(box, children, showcaseState.currentIdx);
+      const toOffset = getCenteredOffsetForIndex(box, children, showcaseState.currentIdx + 1);
+      const currentOffset = fromOffset + (toOffset - fromOffset) * eased;
+
+      track.style.transform = "translate3d(" + currentOffset.toFixed(2) + "px, 0, 0)";
+      applyMobileTrackFocus(box, track);
+
+      if (progress >= 1) {
+        showcaseState.currentIdx += 1;
+        if (showcaseState.currentIdx >= count * 2) {
+          showcaseState.currentIdx -= count;
+          const wrappedOffset = getCenteredOffsetForIndex(box, children, showcaseState.currentIdx);
+          track.style.transform = "translate3d(" + wrappedOffset.toFixed(2) + "px, 0, 0)";
+        }
+        showcaseState.elapsedMs = 0;
+        showcaseState.phase = "pause";
+      }
+    }
+  }
+
   function initHeroShowcase() {
     const mobileTrack = document.getElementById("heroMobileTrack");
     if (!mobileTrack) return;
@@ -1147,20 +1202,19 @@
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reducedMotion = motionQuery.matches;
 
-    const sets = reducedMotion ? [activeDishes] : [activeDishes, activeDishes, activeDishes];
+    const sets = [activeDishes, activeDishes, activeDishes];
     mobileTrack.innerHTML = sets.map(function (group) {
       return group.map(buildShowcaseDishHtml).join("");
     }).join("");
     bindImageFallbacks(mobileTrack);
 
-    if (reducedMotion && mobileTrack.children[2]) {
-      mobileTrack.children[2].classList.add("is-focused");
-    }
+    showcaseState.itemCount = activeDishes.length;
+    showcaseState.currentIdx = activeDishes.length;
+    showcaseState.phase = "pause";
+    showcaseState.elapsedMs = 0;
 
-    updateMobileShowcaseGeometry(activeDishes.length);
-    window.addEventListener("resize", function () {
-      updateMobileShowcaseGeometry(activeDishes.length);
-    }, { passive: true });
+    updateMobileShowcaseGeometry();
+    window.addEventListener("resize", updateMobileShowcaseGeometry, { passive: true });
 
     if (typeof motionQuery.addEventListener === "function") {
       motionQuery.addEventListener("change", function (e) {
