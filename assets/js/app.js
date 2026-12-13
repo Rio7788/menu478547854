@@ -1,3 +1,4 @@
+
 (function () {
   "use strict";
 
@@ -206,7 +207,7 @@
           description: "Lacy fermented rice-flour hoppers with soft-centered egg, lunumiris, and seeni sambol.",
           normalPrice: 750,
           fullPrice: 1150,
-          image: "./assets/images/menu-egghoppers.jpg",
+          image: "./assets/images/menu-hoppers.jpg",
           remoteFallback: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=800&q=80"
         }
       ]
@@ -556,7 +557,7 @@
       },
       {
         alt: "Traditional Lamprais",
-        image: "./assets/images/menu-Faluda.jpg",
+        image: "./assets/images/menu-lamprais.jpg",
         remoteFallback: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=500&q=80"
       },
       {
@@ -622,6 +623,8 @@
     shops: [],
     sessionViewedIds: new Set()
   };
+
+  let preloaderStarted = false;
 
   /* Two decorative food loops share one engine:
        - mobile/tablet (< 920px): horizontal, in the hero content column
@@ -1772,7 +1775,7 @@
 
     state.activeFilter = "nearest";
     state.activeDishFilter = "nearest";
-    syncFilterChipActiveStates();
+    syncFilterChipActiveStates(true);
     updateLocationUI();
     closeNearModal();
     renderDiscovery();
@@ -1793,7 +1796,7 @@
     const gpsStatus = document.getElementById("gpsStatusText");
     if (gpsStatus) gpsStatus.textContent = "";
 
-    syncFilterChipActiveStates();
+    syncFilterChipActiveStates(true);
     updateLocationUI();
     closeNearModal();
     renderDiscovery();
@@ -1820,7 +1823,7 @@
         }
         state.activeFilter = "nearest";
         state.activeDishFilter = "nearest";
-        syncFilterChipActiveStates();
+        syncFilterChipActiveStates(true);
         updateLocationUI();
         closeNearModal();
         renderDiscovery();
@@ -1838,7 +1841,7 @@
         }
         state.activeFilter = "nearest";
         state.activeDishFilter = "nearest";
-        syncFilterChipActiveStates();
+        syncFilterChipActiveStates(true);
         updateLocationUI();
         closeNearModal();
         renderDiscovery();
@@ -1848,24 +1851,52 @@
     );
   }
 
-  function syncFilterChipActiveStates() {
+  function centerActiveFilterChip(containerSelector, smooth) {
+    if (!window.matchMedia("(max-width: 768px)").matches) return;
+    const row = document.querySelector(containerSelector);
+    if (!row || row.hidden) return;
+    const activeChip = row.querySelector(".active");
+    if (!activeChip) return;
+
+    const rect = row.getBoundingClientRect();
+    const isInViewport = rect.top >= 0 && rect.bottom <= (window.innerHeight || document.documentElement.clientHeight);
+
+    if (smooth && isInViewport) {
+      activeChip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      return;
+    }
+
+    const targetLeft = Math.max(0, activeChip.offsetLeft - (row.clientWidth - activeChip.offsetWidth) / 2);
+    if (typeof row.scrollTo === "function") {
+      row.scrollTo({ left: targetLeft, behavior: smooth ? "smooth" : "auto" });
+    } else {
+      row.scrollLeft = targetLeft;
+    }
+  }
+
+  function syncFilterChipActiveStates(shouldScroll) {
     document.querySelectorAll(".filter-chip").forEach(function (chip) {
       chip.classList.toggle("active", chip.getAttribute("data-filter") === state.activeFilter);
     });
     document.querySelectorAll(".dish-filter-chip").forEach(function (chip) {
       chip.classList.toggle("active", chip.getAttribute("data-dish-filter") === state.activeDishFilter);
     });
+
+    if (shouldScroll !== false) {
+      centerActiveFilterChip("#restaurantFilterRow", true);
+      centerActiveFilterChip("#dishFilterRow", true);
+    }
   }
 
   function setFilter(filterKey) {
     state.activeFilter = filterKey;
-    syncFilterChipActiveStates();
+    syncFilterChipActiveStates(true);
     renderDiscovery();
   }
 
   function setDishFilter(filterKey) {
     state.activeDishFilter = filterKey;
-    syncFilterChipActiveStates();
+    syncFilterChipActiveStates(true);
     renderDiscovery();
   }
 
@@ -1877,6 +1908,9 @@
       tab.setAttribute("aria-selected", String(active));
     });
     renderDiscovery();
+    centerActiveFilterChip(".unified-tab-row", true);
+    centerActiveFilterChip("#restaurantFilterRow", true);
+    centerActiveFilterChip("#dishFilterRow", true);
   }
 
   /* A town/district chosen from the search suggestions sets a temporary distance reference.
@@ -2655,7 +2689,103 @@
     });
   }
 
+  function initPreloader() {
+    if (preloaderStarted) return;
+    preloaderStarted = true;
+
+    const preloader = document.getElementById("ct-preloader");
+    if (!preloader) {
+      document.body.classList.remove("ct-is-loading");
+      return;
+    }
+
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const supportsProperty = typeof window.CSS !== "undefined" && typeof window.CSS.registerProperty === "function";
+
+    const INTRO_DURATION_MS = 1450;
+    const MAX_INTRO_WAIT_MS = 1800;
+    const REVEAL_DURATION_MS = 1350;
+    const HARD_FALLBACK_MS = 3200;
+
+    let introDone = false;
+    let pageLoaded = document.readyState === "complete";
+    let revealStarted = false;
+    let finished = false;
+    let introTimer = null;
+    let maxWaitTimer = null;
+    let doneTimer = null;
+    let fallbackTimer = null;
+
+    function finishPreloader() {
+      if (finished) return;
+      finished = true;
+      clearTimeout(introTimer);
+      clearTimeout(maxWaitTimer);
+      clearTimeout(doneTimer);
+      clearTimeout(fallbackTimer);
+      preloader.classList.add("is-done");
+      preloader.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("ct-is-loading");
+    }
+
+    function startReveal() {
+      if (revealStarted || finished) return;
+      revealStarted = true;
+      clearTimeout(introTimer);
+      clearTimeout(maxWaitTimer);
+
+      if (reduceMotion) {
+        finishPreloader();
+        return;
+      }
+
+      if (!supportsProperty) {
+        preloader.classList.add("is-fade-exit");
+        doneTimer = setTimeout(finishPreloader, 680);
+        return;
+      }
+
+      preloader.classList.add("is-masking");
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          if (finished) return;
+          preloader.classList.add("is-revealing");
+          doneTimer = setTimeout(finishPreloader, REVEAL_DURATION_MS);
+        });
+      });
+    }
+
+    function tryStartReveal() {
+      if (revealStarted || finished) return;
+      if (introDone && pageLoaded) startReveal();
+    }
+
+    if (reduceMotion) {
+      fallbackTimer = setTimeout(finishPreloader, 450);
+      return;
+    }
+
+    void preloader.offsetWidth;
+    preloader.classList.add("is-running");
+
+    introTimer = setTimeout(function () {
+      introDone = true;
+      tryStartReveal();
+    }, INTRO_DURATION_MS);
+
+    if (!pageLoaded) {
+      window.addEventListener("load", function () {
+        pageLoaded = true;
+        tryStartReveal();
+      }, { once: true });
+      maxWaitTimer = setTimeout(startReveal, MAX_INTRO_WAIT_MS);
+    }
+
+    fallbackTimer = setTimeout(finishPreloader, HARD_FALLBACK_MS);
+  }
+
   function init() {
+    initPreloader();
     state.shops = SAMPLE_RESTAURANTS.map(function (s) { return Object.assign({}, s); });
     loadSessionViews();
     initTheme();
@@ -2665,10 +2795,13 @@
     bindImageFallbacks(document);
     applyTimeOfDayContext();
     initHeroShowcase();
-    syncFilterChipActiveStates();
+    syncFilterChipActiveStates(false);
     updateLocationUI();
     bindGlobalEvents();
     renderDiscovery();
+    window.requestAnimationFrame(function () {
+      centerActiveFilterChip("#restaurantFilterRow", false);
+    });
     initScrollReveal();
     refreshIcons();
     trackGA4Event("page_view", { page_title: "CeylonTable Home" });
