@@ -626,7 +626,6 @@
   const showcaseState = {
     mobileOffsetX: 0,
     mobileSetWidth: 0,
-    orbitAngle: Math.PI,
     lastFrameTs: 0,
     rafId: null
   };
@@ -1138,59 +1137,9 @@
     }
   }
 
-  function updateDesktopOrbitFrame(dt, reducedMotion) {
-    const orbitEl = document.getElementById("heroDesktopOrbit");
-    const itemsWrap = document.getElementById("heroOrbitItems");
-    if (!orbitEl || !itemsWrap || window.innerWidth < 920) return;
-
-    const children = Array.from(itemsWrap.children);
-    if (children.length === 0) return;
-
-    if (!reducedMotion) {
-      showcaseState.orbitAngle += 0.19 * dt;
-    }
-
-    const size = orbitEl.offsetWidth || 500;
-    const cx = size / 2;
-    const cy = size / 2;
-    const radius = size / 2;
-    const step = (Math.PI * 2) / children.length;
-
-    let closestIdx = 0;
-    let smallestDiff = Infinity;
-    const angles = [];
-
-    for (let i = 0; i < children.length; i++) {
-      const angle = showcaseState.orbitAngle + i * step;
-      angles.push(angle);
-      const diff = Math.abs(Math.atan2(Math.sin(angle - Math.PI), Math.cos(angle - Math.PI)));
-      if (diff < smallestDiff) {
-        smallestDiff = diff;
-        closestIdx = i;
-      }
-    }
-
-    for (let i = 0; i < children.length; i++) {
-      const angle = angles[i];
-      const x = cx + radius * Math.cos(angle);
-      const y = cy + radius * Math.sin(angle);
-      const deg = (angle * 180) / Math.PI;
-
-      children[i].classList.toggle("is-focused", i === closestIdx);
-      children[i].style.transform =
-        "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0) rotate(" + deg.toFixed(2) + "deg)";
-
-      const imgEl = children[i].querySelector(".showcase-dish-img");
-      if (imgEl) {
-        imgEl.style.transform = "rotate(" + (-deg).toFixed(2) + "deg)";
-      }
-    }
-  }
-
   function initHeroShowcase() {
     const mobileTrack = document.getElementById("heroMobileTrack");
-    const orbitItems = document.getElementById("heroOrbitItems");
-    if (!mobileTrack && !orbitItems) return;
+    if (!mobileTrack) return;
 
     const mood = getTimeMoodConfig();
     const activeDishes = TIME_OF_DAY_SHOWCASE_DISHES[mood.period] || TIME_OF_DAY_SHOWCASE_DISHES.evening;
@@ -1198,21 +1147,14 @@
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reducedMotion = motionQuery.matches;
 
-    if (mobileTrack) {
-      const sets = reducedMotion ? [activeDishes] : [activeDishes, activeDishes, activeDishes];
-      mobileTrack.innerHTML = sets.map(function (group) {
-        return group.map(buildShowcaseDishHtml).join("");
-      }).join("");
-      bindImageFallbacks(mobileTrack);
+    const sets = reducedMotion ? [activeDishes] : [activeDishes, activeDishes, activeDishes];
+    mobileTrack.innerHTML = sets.map(function (group) {
+      return group.map(buildShowcaseDishHtml).join("");
+    }).join("");
+    bindImageFallbacks(mobileTrack);
 
-      if (reducedMotion && mobileTrack.children[2]) {
-        mobileTrack.children[2].classList.add("is-focused");
-      }
-    }
-
-    if (orbitItems) {
-      orbitItems.innerHTML = activeDishes.map(buildShowcaseDishHtml).join("");
-      bindImageFallbacks(orbitItems);
+    if (reducedMotion && mobileTrack.children[2]) {
+      mobileTrack.children[2].classList.add("is-focused");
     }
 
     updateMobileShowcaseGeometry(activeDishes.length);
@@ -1232,7 +1174,6 @@
       showcaseState.lastFrameTs = ts;
 
       updateMobileLoopFrame(dt, reducedMotion);
-      updateDesktopOrbitFrame(dt, reducedMotion);
 
       showcaseState.rafId = window.requestAnimationFrame(tick);
     }
