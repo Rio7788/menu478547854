@@ -382,24 +382,24 @@ svg.lucide {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 13px;
+  padding: 5px 12px;
   border-radius: var(--radius-pill);
   background: rgba(245, 158, 11, 0.18);
   border: 1px solid rgba(245, 158, 11, 0.36);
   color: #fbbf24;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  margin-top: 6px;
-  margin-bottom: 20px;
+  margin-top: 4px;
+  margin-bottom: 14px;
 }
 
 .hero-headline {
   font-family: var(--font-poster);
-  font-size: clamp(2.65rem, 10.6vw, 5.4rem);
+  font-size: clamp(2.6rem, 10.4vw, 5.4rem);
   line-height: 1.02;
   letter-spacing: 0.035em;
   text-transform: uppercase;
-  margin: auto 0 16px;
+  margin: 0 0 12px;
   color: #f8fafc;
   text-shadow: 0 3px 22px rgba(0, 0, 0, 0.65);
 }
@@ -409,9 +409,9 @@ svg.lucide {
 }
 
 .hero-subtitle {
-  margin: 0 0 24px;
-  font-size: 0.84rem;
-  line-height: 1.55;
+  margin: 0 0 14px;
+  font-size: 0.82rem;
+  line-height: 1.5;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #e2e8f0;
@@ -421,7 +421,7 @@ svg.lucide {
 
 .hero-cta-wrap {
   width: 100%;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .btn-hero-pill {
@@ -473,7 +473,7 @@ svg.lucide {
 
 .hero-scroll-cue-mobile {
   align-self: center;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
 .hero-scroll-cue-desktop {
@@ -526,10 +526,10 @@ svg.lucide {
   position: relative;
   display: grid;
   place-items: center;
-  width: 78px;
-  height: 78px;
+  width: 70px;
+  height: 70px;
   aspect-ratio: 1 / 1;
-  flex: 0 0 78px;
+  flex: 0 0 70px;
   flex-shrink: 0;
   border-radius: 50%;
   background: transparent;
@@ -568,9 +568,9 @@ svg.lucide {
 
 .dish-orbit-ring {
   position: absolute;
-  inset: -8px;
+  inset: -7px;
   border-radius: 50%;
-  border: 3px dashed var(--accent-orange);
+  border: 3px dashed var(--accent);
   opacity: 0;
   transform: scale(0.86);
   transition: opacity 0.3s ease, transform 0.3s ease;
@@ -584,7 +584,7 @@ svg.lucide {
 }
 
 .showcase-dish.is-focused .showcase-dish-circle {
-  transform: scale(1.15);
+  transform: scale(1.4);
 }
 
 .showcase-dish.is-focused .showcase-dish-img {
@@ -607,8 +607,8 @@ svg.lucide {
 .hero-mobile-showcase {
   position: relative;
   width: calc(100% + 36px);
-  margin: 0 -18px 18px;
-  padding: 14px 0;
+  margin: 0 -18px 16px;
+  padding: 24px 0;
   overflow: hidden;
   background: transparent;
   pointer-events: none;
@@ -631,7 +631,7 @@ svg.lucide {
   display: flex;
   align-items: center;
   width: max-content;
-  gap: 24px;
+  gap: 28px;
   will-change: transform;
   padding: 8px 0;
 }
