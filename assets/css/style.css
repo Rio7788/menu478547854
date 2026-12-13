@@ -616,17 +616,6 @@ svg.lucide {
   mask-image: linear-gradient(90deg, transparent 0%, #000000 12%, #000000 88%, transparent 100%);
 }
 
-.mobile-orbit-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  border-top: 1.5px dashed rgba(245, 158, 11, 0.28);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
 .hero-mobile-track {
   display: flex;
   align-items: center;
@@ -772,7 +761,7 @@ svg.lucide {
   .hero-headline {
     font-family: 'Bebas Neue', var(--font-poster), sans-serif;
     font-size: clamp(2.85rem, 11.5vw, 3.45rem);
-    line-height: 0.95;
+    line-height: 1.12;
     font-weight: 900;
     letter-spacing: 0.03em;
     text-transform: uppercase;
