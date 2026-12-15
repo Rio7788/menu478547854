@@ -379,6 +379,22 @@
     </div>
   </div>
 
+  <!-- === COMPARE FEATURE START === -->
+  <button type="button" id="compareFabBtn" class="compare-fab" aria-label="Open dish comparison list" aria-hidden="true" tabindex="-1">
+    <i data-lucide="arrow-left-right" class="icon icon-sm" aria-hidden="true"></i>
+    <span id="compareFabLabel">Compare (0)</span>
+  </button>
+
+  <div id="compareModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle" hidden>
+    <div class="modal-sheet modal-sheet-md glass-panel">
+      <button type="button" id="closeCompareModal" class="modal-close-btn" aria-label="Close compare list">
+        <i data-lucide="x" class="icon icon-sm" aria-hidden="true"></i>
+      </button>
+      <div id="compareModalBody" class="modal-scroll-body"></div>
+    </div>
+  </div>
+  <!-- === COMPARE FEATURE END === -->
+
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <script src="https://unpkg.com/lucide@1.91.0/dist/umd/lucide.min.js"></script>

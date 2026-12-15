@@ -939,11 +939,66 @@
     const mobileBtn = document.getElementById("mobileMenuBtn");
     const drawer = document.getElementById("mobileDrawer");
 
-    function updateHeader() {
-      if (header) header.classList.toggle("scrolled", window.scrollY > 24);
+    function closeDrawer() {
+      if (!drawer || !mobileBtn) return;
+      drawer.hidden = true;
+      mobileBtn.setAttribute("aria-expanded", "false");
     }
-    window.addEventListener("scroll", updateHeader, { passive: true });
-    updateHeader();
+
+    const HIDE_THRESHOLD = 80;
+    const TOP_SAFE_ZONE = 70;
+    const SCROLL_DELTA_MIN = 5;
+    let lastScrollY = Math.max(window.scrollY || window.pageYOffset || 0, 0);
+    let isHidden = false;
+    let scrollRafPending = false;
+
+    function syncHeaderOnScroll() {
+      scrollRafPending = false;
+      if (!header) return;
+
+      const rawY = window.scrollY || window.pageYOffset || 0;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const currentY = Math.min(Math.max(rawY, 0), maxScroll);
+      const delta = currentY - lastScrollY;
+
+      header.classList.toggle("scrolled", currentY > 24);
+
+      if (Math.abs(delta) > 2 && drawer && !drawer.hidden) {
+        closeDrawer();
+      }
+
+      if (currentY <= TOP_SAFE_ZONE) {
+        if (isHidden) {
+          isHidden = false;
+          header.classList.remove("is-hidden");
+        }
+        lastScrollY = currentY;
+        return;
+      }
+
+      if (delta > SCROLL_DELTA_MIN && currentY > HIDE_THRESHOLD) {
+        if (!isHidden) {
+          isHidden = true;
+          header.classList.add("is-hidden");
+        }
+        lastScrollY = currentY;
+      } else if (delta < -SCROLL_DELTA_MIN) {
+        if (isHidden) {
+          isHidden = false;
+          header.classList.remove("is-hidden");
+        }
+        lastScrollY = currentY;
+      }
+    }
+
+    function onHeaderScroll() {
+      if (scrollRafPending) return;
+      scrollRafPending = true;
+      window.requestAnimationFrame(syncHeaderOnScroll);
+    }
+
+    window.addEventListener("scroll", onHeaderScroll, { passive: true });
+    syncHeaderOnScroll();
 
     if (mobileBtn && drawer) {
       mobileBtn.addEventListener("click", function () {
@@ -951,10 +1006,6 @@
         drawer.hidden = !willShow;
         mobileBtn.setAttribute("aria-expanded", String(willShow));
       });
-      const closeDrawer = function () {
-        drawer.hidden = true;
-        mobileBtn.setAttribute("aria-expanded", "false");
-      };
       onMediaChange(window.matchMedia("(min-width: 720px)"), function (e) {
         if (e.matches) closeDrawer();
       });
@@ -963,8 +1014,7 @@
       });
       drawer.querySelectorAll("a.drawer-link").forEach(function (a) {
         a.addEventListener("click", function (e) {
-          drawer.hidden = true;
-          mobileBtn.setAttribute("aria-expanded", "false");
+          closeDrawer();
           if (a.getAttribute("href") === "#searchSection") {
             e.preventDefault();
             scrollToSearchSection(true);
@@ -2129,6 +2179,8 @@
           "<span class='list-price-main'>" + formatLKR(dish.normalPrice) + "</span>" +
           "<span class='list-tap-cue is-muted' aria-hidden='true'>" + lucideIcon("chevron-right", "icon-xs") + "</span>" +
         "</div>" +
+        /* === COMPARE FEATURE HOOK === */
+        (typeof renderCompareCardButtonHtml === "function" ? renderCompareCardButtonHtml(shop, dish) : "") +
       "</article>"
     );
   }
@@ -2392,6 +2444,8 @@
               "<span class='price-pill'>Full: <strong>" + formatLKR(item.fullPrice) + "</strong></span>" +
             "</div>" +
           "</div>" +
+          /* === COMPARE FEATURE HOOK === */
+          (typeof renderCompareCardButtonHtml === "function" ? renderCompareCardButtonHtml(shop, item, "normal", "compare-menu-btn") : "") +
         "</div>"
       );
     }).join("");
@@ -2417,10 +2471,12 @@
     bindImageFallbacks(body);
 
     body.querySelectorAll(".menu-item-card").forEach(function (el) {
-      el.addEventListener("click", function () {
+      el.addEventListener("click", function (e) {
+        if (e.target.closest("[data-stop-card='true']")) return;
         openItemBlurModal(el.getAttribute("data-shop-id"), el.getAttribute("data-item-id"), false);
       });
       el.addEventListener("keydown", function (e) {
+        if (e.target.closest("[data-stop-card='true']")) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           openItemBlurModal(el.getAttribute("data-shop-id"), el.getAttribute("data-item-id"), false);
@@ -2464,14 +2520,22 @@
         "<p style='margin:0;color:var(--text-secondary);font-size:0.9rem;'>" + escapeHtml(item.description) + "</p>" +
         shopSummaryHtml +
         "<div class='variant-selector'>" +
-          "<button type='button' class='variant-box selected' data-size='normal'>" +
-            "<small>Normal Portion</small>" +
-            "<strong>" + formatLKR(item.normalPrice) + "</strong>" +
-          "</button>" +
-          "<button type='button' class='variant-box' data-size='full'>" +
-            "<small>Full Portion</small>" +
-            "<strong>" + formatLKR(item.fullPrice) + "</strong>" +
-          "</button>" +
+          "<div class='variant-option-wrap'>" +
+            "<button type='button' class='variant-box selected' data-size='normal'>" +
+              "<small>Normal Portion</small>" +
+              "<strong>" + formatLKR(item.normalPrice) + "</strong>" +
+            "</button>" +
+            /* === COMPARE FEATURE HOOK === */
+            (typeof renderCompareCardButtonHtml === "function" ? renderCompareCardButtonHtml(shop, item, "normal", "compare-portion-btn") : "") +
+          "</div>" +
+          "<div class='variant-option-wrap'>" +
+            "<button type='button' class='variant-box' data-size='full'>" +
+              "<small>Full Portion</small>" +
+              "<strong>" + formatLKR(item.fullPrice) + "</strong>" +
+            "</button>" +
+            /* === COMPARE FEATURE HOOK === */
+            (typeof renderCompareCardButtonHtml === "function" ? renderCompareCardButtonHtml(shop, item, "full", "compare-portion-btn") : "") +
+          "</div>" +
         "</div>" +
         "<div style='display:flex;gap:10px;flex-wrap:wrap;'>" +
           "<a href='" + escapeHtml(shop.mapsUrl) + "' target='_blank' rel='noopener noreferrer' class='btn btn-primary' style='flex:1;'>" + lucideIcon("navigation", "icon-sm") + "<span>Directions</span></a>" +
@@ -2815,6 +2879,290 @@
     fallbackTimer = setTimeout(finishPreloader, HARD_FALLBACK_MS);
   }
 
+  /* === COMPARE FEATURE START === */
+  const COMPARE_STORAGE_KEY = "ceylontable_compare_items";
+  let compareItems = [];
+
+  function normalizeComparePortion(portion) {
+    return portion === "full" ? "full" : "normal";
+  }
+
+  function compareKey(shopId, itemId, portion) {
+    return String(shopId || "") + "::" + String(itemId || "") + "::" + normalizeComparePortion(portion);
+  }
+
+  function loadCompareItems() {
+    try {
+      const raw = localStorage.getItem(COMPARE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          compareItems = parsed
+            .filter(function (it) { return it && it.shopId && it.itemId; })
+            .map(function (it) {
+              return Object.assign({}, it, { portion: normalizeComparePortion(it.portion) });
+            });
+          return;
+        }
+      }
+    } catch (e) {}
+    compareItems = [];
+  }
+
+  function saveCompareItems() {
+    try {
+      localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(compareItems));
+    } catch (e) {}
+  }
+
+  function isDishCompared(shopId, itemId, portion) {
+    const key = compareKey(shopId, itemId, portion);
+    return compareItems.some(function (it) {
+      return compareKey(it.shopId, it.itemId, it.portion) === key;
+    });
+  }
+
+  function renderCompareCardButtonHtml(shop, dish, portion, extraClass) {
+    const p = normalizeComparePortion(portion);
+    const pLabel = p === "full" ? "Full" : "Normal";
+    const active = isDishCompared(shop.id, dish.id, p);
+    const label = active
+      ? "Remove " + dish.name + " (" + pLabel + ") from compare"
+      : "Add " + dish.name + " (" + pLabel + ") to compare";
+    const cls = "compare-toggle-btn" + (extraClass ? " " + extraClass : "") + (active ? " is-compared" : "");
+    return (
+      "<button type='button' class='" + escapeHtml(cls) + "'" +
+        " data-compare-toggle='true' data-stop-card='true'" +
+        " data-shop-id='" + escapeHtml(shop.id) + "' data-item-id='" + escapeHtml(dish.id) + "' data-portion='" + p + "'" +
+        " aria-pressed='" + String(active) + "' aria-label='" + escapeHtml(label) + "'" +
+        " title='" + (active ? "Added to Compare (" + pLabel + ")" : "Add " + pLabel + " to Compare") + "'>" +
+        lucideIcon(active ? "check" : "plus", "icon-xs") +
+      "</button>"
+    );
+  }
+
+  function syncCompareFab() {
+    const fab = document.getElementById("compareFabBtn");
+    const label = document.getElementById("compareFabLabel");
+    if (!fab || !label) return;
+    const count = compareItems.length;
+    label.textContent = "Compare (" + count + ")";
+    const compareModal = document.getElementById("compareModal");
+    const nearModal = document.getElementById("nearModal");
+    const ownerModal = document.getElementById("ownerModal");
+    const blockingOpen =
+      (compareModal && !compareModal.hidden) ||
+      (nearModal && !nearModal.hidden) ||
+      (ownerModal && !ownerModal.hidden);
+    const visible = count > 0 && !blockingOpen;
+    fab.classList.toggle("is-visible", visible);
+    fab.setAttribute("aria-hidden", String(!visible));
+    fab.setAttribute("tabindex", visible ? "0" : "-1");
+  }
+
+  function syncCompareCardButtons() {
+    document.querySelectorAll("[data-compare-toggle='true']").forEach(function (btn) {
+      const shopId = btn.getAttribute("data-shop-id");
+      const itemId = btn.getAttribute("data-item-id");
+      const p = normalizeComparePortion(btn.getAttribute("data-portion"));
+      const pLabel = p === "full" ? "Full" : "Normal";
+      const active = isDishCompared(shopId, itemId, p);
+      const wasActive = btn.classList.contains("is-compared");
+      if (active !== wasActive) {
+        btn.classList.toggle("is-compared", active);
+        btn.setAttribute("aria-pressed", String(active));
+        btn.setAttribute("title", active ? "Added to Compare (" + pLabel + ")" : "Add " + pLabel + " to Compare");
+        btn.innerHTML = lucideIcon(active ? "check" : "plus", "icon-xs");
+      }
+    });
+    lastGridHtml = "";
+    refreshIcons();
+  }
+
+  function toggleCompareDish(shopId, itemId, portion) {
+    const p = normalizeComparePortion(portion);
+    const pLabel = p === "full" ? "Full" : "Normal";
+    const key = compareKey(shopId, itemId, p);
+    const existingIdx = compareItems.findIndex(function (it) {
+      return compareKey(it.shopId, it.itemId, it.portion) === key;
+    });
+
+    if (existingIdx !== -1) {
+      compareItems.splice(existingIdx, 1);
+      saveCompareItems();
+      syncCompareCardButtons();
+      syncCompareFab();
+      trackGA4Event("compare_remove_item", { shop_id: shopId, item_id: itemId, portion: p });
+      return;
+    }
+
+    const shop = state.shops.find(function (s) { return s.id === shopId; });
+    const dish = shop && (shop.menu || []).find(function (m) { return m.id === itemId; });
+    if (!shop || !dish) return;
+
+    const unitPrice = p === "full" ? dish.fullPrice : dish.normalPrice;
+    compareItems.push({
+      shopId: shop.id,
+      itemId: dish.id,
+      portion: p,
+      portionLabel: pLabel,
+      dishName: dish.name,
+      price: unitPrice,
+      shopName: shop.name,
+      town: shop.town,
+      image: dish.image,
+      remoteFallback: dish.remoteFallback || ""
+    });
+
+    saveCompareItems();
+    syncCompareCardButtons();
+    syncCompareFab();
+    trackGA4Event("compare_add_item", { shop_id: shop.id, item_name: dish.name, portion: p });
+  }
+
+  function clearCompareList() {
+    compareItems = [];
+    saveCompareItems();
+    syncCompareCardButtons();
+    syncCompareFab();
+    closeCompareModal();
+    showToast("Compare list cleared.");
+    trackGA4Event("compare_clear_all", {});
+  }
+
+  function closeCompareModal() {
+    const modal = document.getElementById("compareModal");
+    if (modal) modal.hidden = true;
+    syncCompareFab();
+  }
+
+  function renderCompareModal() {
+    const body = document.getElementById("compareModalBody");
+    if (!body) return;
+
+    if (compareItems.length === 0) {
+      closeCompareModal();
+      return;
+    }
+
+    const rowsHtml = compareItems.map(function (entry) {
+      const p = normalizeComparePortion(entry.portion);
+      const pLabel = entry.portionLabel || (p === "full" ? "Full" : "Normal");
+      const shop = state.shops.find(function (s) { return s.id === entry.shopId; });
+      const dish = shop && (shop.menu || []).find(function (m) { return m.id === entry.itemId; });
+      const dishName = dish ? dish.name : entry.dishName;
+      const itemPrice = dish ? (p === "full" ? dish.fullPrice : dish.normalPrice) : (entry.price || entry.normalPrice);
+      const shopName = shop ? shop.name : entry.shopName;
+      const town = shop ? shop.town : entry.town;
+      const image = dish ? dish.image : entry.image;
+      const remoteFallback = dish ? (dish.remoteFallback || "") : (entry.remoteFallback || "");
+
+      return (
+        "<div class='compare-item-row'>" +
+          "<img class='compare-item-thumb' src='" + escapeHtml(image) + "' alt='" + escapeHtml(dishName) + "' data-remote-fallback='" + escapeHtml(remoteFallback) + "' data-svg-title='" + escapeHtml(dishName) + "' />" +
+          "<div class='compare-item-info'>" +
+            "<div class='compare-item-title-row'>" +
+              "<h3 class='compare-item-name'>" + escapeHtml(dishName) + "</h3>" +
+              "<span class='compare-portion-pill'>" + escapeHtml(pLabel) + "</span>" +
+            "</div>" +
+            "<p class='compare-item-meta'>" + lucideIcon("store", "icon-xs") + "<span>" + escapeHtml(shopName) + "</span></p>" +
+            "<p class='compare-item-meta'>" + lucideIcon("map-pin", "icon-xs") + "<span>" + escapeHtml(town) + "</span></p>" +
+          "</div>" +
+          "<div class='compare-item-actions'>" +
+            "<span class='compare-item-price'>" + formatLKR(itemPrice) + "</span>" +
+            "<button type='button' class='compare-remove-btn' data-compare-remove='true' data-shop-id='" + escapeHtml(entry.shopId) + "' data-item-id='" + escapeHtml(entry.itemId) + "' data-portion='" + p + "'>" +
+              lucideIcon("x", "icon-xs") + "<span>Remove</span>" +
+            "</button>" +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+
+    body.innerHTML =
+      "<div class='compare-modal-header'>" +
+        "<div>" +
+          "<h2 id='compareModalTitle'>Compare Dishes (" + compareItems.length + ")</h2>" +
+          "<p>Compare individual dish &amp; portion prices across restaurants &amp; towns.</p>" +
+        "</div>" +
+        "<button type='button' id='compareClearAllBtn' class='btn btn-outline btn-sm'>" +
+          lucideIcon("trash-2", "icon-xs") + "<span>Clear All</span>" +
+        "</button>" +
+      "</div>" +
+      "<div class='compare-items-list'>" + rowsHtml + "</div>";
+
+    bindImageFallbacks(body);
+
+    const clearAllBtn = document.getElementById("compareClearAllBtn");
+    if (clearAllBtn) clearAllBtn.addEventListener("click", clearCompareList);
+
+    body.querySelectorAll("[data-compare-remove='true']").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        toggleCompareDish(
+          btn.getAttribute("data-shop-id"),
+          btn.getAttribute("data-item-id"),
+          btn.getAttribute("data-portion")
+        );
+        renderCompareModal();
+      });
+    });
+
+    refreshIcons();
+  }
+
+  function openCompareModal() {
+    const modal = document.getElementById("compareModal");
+    if (!modal || compareItems.length === 0) return;
+    renderCompareModal();
+    modal.hidden = false;
+    syncCompareFab();
+    trackGA4Event("compare_open_modal", { item_count: compareItems.length });
+  }
+
+  function initCompareFeature() {
+    loadCompareItems();
+    syncCompareFab();
+
+    const fab = document.getElementById("compareFabBtn");
+    const closeBtn = document.getElementById("closeCompareModal");
+    const modal = document.getElementById("compareModal");
+
+    if (fab) fab.addEventListener("click", openCompareModal);
+    if (closeBtn) closeBtn.addEventListener("click", closeCompareModal);
+    if (modal) {
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeCompareModal();
+      });
+    }
+
+    if (typeof window.MutationObserver === "function") {
+      const fabObserver = new window.MutationObserver(syncCompareFab);
+      ["compareModal", "nearModal", "ownerModal"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) fabObserver.observe(el, { attributes: true, attributeFilter: ["hidden"] });
+      });
+    }
+
+    document.addEventListener("click", function (e) {
+      const toggleBtn = e.target.closest("[data-compare-toggle='true']");
+      if (!toggleBtn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      toggleCompareDish(
+        toggleBtn.getAttribute("data-shop-id"),
+        toggleBtn.getAttribute("data-item-id"),
+        toggleBtn.getAttribute("data-portion") || "normal"
+      );
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal && !modal.hidden) {
+        e.stopImmediatePropagation();
+        closeCompareModal();
+      }
+    }, true);
+  }
+  /* === COMPARE FEATURE END === */
+
   function init() {
     initPreloader();
     state.shops = SAMPLE_RESTAURANTS.map(function (s) { return Object.assign({}, s); });
@@ -2829,6 +3177,8 @@
     syncFilterChipActiveStates(false);
     updateLocationUI();
     bindGlobalEvents();
+    /* === COMPARE FEATURE HOOK === */
+    if (typeof initCompareFeature === "function") initCompareFeature();
     renderDiscovery();
     window.requestAnimationFrame(function () {
       centerActiveFilterChip("#restaurantFilterRow", false);
