@@ -602,9 +602,9 @@ body.ct-is-loading {
 
 .hero-headline {
   font-family: var(--font-poster);
-  font-size: clamp(2.6rem, 10.4vw, 5.4rem);
-  line-height: 1.02;
-  letter-spacing: 0.035em;
+  font-size: clamp(2.85rem, 10.6vw, 5.65rem);
+  line-height: 0.97;
+  letter-spacing: 0.025em;
   text-transform: uppercase;
   margin: 0 0 12px;
   color: #f8fafc;
@@ -1024,10 +1024,10 @@ body.ct-is-loading {
 
   .hero-headline {
     font-family: 'Bebas Neue', var(--font-poster), sans-serif;
-    font-size: clamp(2.85rem, 11.5vw, 3.45rem);
-    line-height: 1.12;
+    font-size: clamp(2.95rem, 12vw, 3.7rem);
+    line-height: 0.98;
     font-weight: 900;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.025em;
     text-transform: uppercase;
     color: #ffffff;
     margin: 0;
@@ -1155,6 +1155,16 @@ body.ct-is-loading {
   .filter-row::-webkit-scrollbar,
   .unified-tab-row::-webkit-scrollbar {
     display: none;
+  }
+
+  .quick-cravings {
+    gap: 6px;
+  }
+
+  .mood-tag {
+    padding: 5px 11px;
+    font-size: 0.77rem;
+    white-space: nowrap;
   }
 }
 
@@ -2095,6 +2105,11 @@ body.ct-is-loading {
   color: var(--accent);
 }
 
+.dish-list-desc,
+.list-right-col {
+  display: none;
+}
+
 /* View Mode (a): List View */
 .discovery-grid.view-list {
   grid-template-columns: 1fr;
@@ -2104,67 +2119,176 @@ body.ct-is-loading {
 .discovery-grid.view-list .shop-card,
 .discovery-grid.view-list .dish-result-card {
   flex-direction: row;
-  align-items: stretch;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--bg-elevated);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.discovery-grid.view-list .shop-card:active,
+.discovery-grid.view-list .dish-result-card:active {
+  transform: scale(0.99);
+}
+
+[data-theme="dark"] .discovery-grid.view-list .shop-card,
+[data-theme="dark"] .discovery-grid.view-list .dish-result-card {
+  background: #0c0c0e;
 }
 
 .discovery-grid.view-list .shop-img-wrap {
-  width: 116px;
-  min-height: 112px;
-  aspect-ratio: auto;
+  width: 84px;
+  height: 84px;
+  min-height: 84px;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
   flex-shrink: 0;
 }
 
-.discovery-grid.view-list .card-badges-top {
-  top: 6px;
-  left: 6px;
-  right: 6px;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+.discovery-grid.view-list .shop-card:hover .shop-img,
+.discovery-grid.view-list .dish-result-card:hover .shop-img {
+  transform: none;
 }
 
-.discovery-grid.view-list .badge-budget {
-  display: none;
-}
-
-.discovery-grid.view-list .badge {
-  padding: 3px 6px;
-  font-size: 0.67rem;
-}
-
+.discovery-grid.view-list .card-badges-top,
 .discovery-grid.view-list .badge-distance {
-  bottom: 6px;
-  left: 6px;
-  padding: 3px 6px;
-  font-size: 0.66rem;
+  display: none;
 }
 
 .discovery-grid.view-list .shop-body {
-  padding: 10px 12px;
-  gap: 5px;
+  padding: 0;
+  gap: 4px;
+  min-width: 0;
+  justify-content: center;
 }
 
 .discovery-grid.view-list .shop-name {
-  font-size: 0.96rem;
+  font-size: 0.94rem;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.discovery-grid.view-list .shop-location,
-.discovery-grid.view-list .shop-hours {
+/* Food Item List Essentials */
+.discovery-grid.view-list .dish-shop-subtitle {
   font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  gap: 5px;
 }
 
-.discovery-grid.view-list .poya-note {
+.discovery-grid.view-list .dish-shop-subtitle .icon {
+  color: var(--accent);
+}
+
+.discovery-grid.view-list .dish-shop-subtitle span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discovery-grid.view-list .dish-list-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.discovery-grid.view-list .dish-result-card .shop-location,
+.discovery-grid.view-list .price-variants {
   display: none;
 }
 
-.discovery-grid.view-list .shop-footer {
-  padding-top: 6px;
-  font-size: 0.76rem;
+/* Hotel / Restaurant List Essentials (Local Town Only) */
+.discovery-grid.view-list .shop-location {
+  align-items: center;
+  gap: 5px;
+  font-size: 0.79rem;
+  color: var(--text-secondary);
 }
 
-.discovery-grid.view-list .maps-chip {
-  padding: 4px 8px;
+.discovery-grid.view-list .shop-location .icon {
+  margin-top: 0;
+  color: var(--accent);
+}
+
+.discovery-grid.view-list .loc-extra,
+.discovery-grid.view-list .shop-hours,
+.discovery-grid.view-list .shop-footer {
+  display: none;
+}
+
+/* Right Price / Status Cue / Tap Affordance Column */
+.discovery-grid.view-list .list-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.discovery-grid.view-list .list-price-main {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.discovery-grid.view-list .list-highlight-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
   font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.discovery-grid.view-list .list-highlight-tag.is-rating {
+  background: rgba(249, 115, 22, 0.14);
+  color: #fbbf24;
+  border: 1px solid rgba(249, 115, 22, 0.3);
+}
+
+.discovery-grid.view-list .list-highlight-tag.is-distance,
+.discovery-grid.view-list .list-highlight-tag.is-open {
+  background: var(--emerald-soft);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.32);
+}
+
+.discovery-grid.view-list .list-tap-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.discovery-grid.view-list .list-tap-cue.is-muted {
+  color: var(--text-muted);
+}
+
+[data-theme="light"] .discovery-grid.view-list .list-highlight-tag.is-rating {
+  color: #b45309;
+}
+
+[data-theme="light"] .discovery-grid.view-list .list-highlight-tag.is-distance,
+[data-theme="light"] .discovery-grid.view-list .list-highlight-tag.is-open {
+  color: #047857;
 }
 
 /* View Mode (b): Half / Compact Card View */
@@ -2890,11 +3014,9 @@ body.ct-is-loading {
     gap: 14px;
   }
   .discovery-grid.view-list .shop-img-wrap {
-    width: 185px;
-    min-height: 132px;
-  }
-  .discovery-grid.view-list .badge-budget {
-    display: inline-flex;
+    width: 92px;
+    height: 92px;
+    min-height: 92px;
   }
   .menu-list {
     grid-template-columns: repeat(2, 1fr);

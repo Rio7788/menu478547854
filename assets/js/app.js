@@ -1020,15 +1020,29 @@
     }
   }
 
-  function initViewMode() {
-    let saved = null;
+  const MOBILE_VIEW_MQ = "(max-width: 767px)";
+
+  function getSavedViewMode() {
     try {
-      saved = localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
+      const saved = localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
+      if (saved === "list" || saved === "compact" || saved === "large") {
+        return saved;
+      }
     } catch (e) {}
-    if (saved === "list" || saved === "compact" || saved === "large") {
-      state.viewMode = saved;
-    }
+    return null;
+  }
+
+  function initViewMode() {
+    const mobileQuery = window.matchMedia(MOBILE_VIEW_MQ);
+    const saved = getSavedViewMode();
+    state.viewMode = saved || (mobileQuery.matches ? "list" : "large");
     applyViewModeUI();
+
+    onMediaChange(mobileQuery, function (e) {
+      if (getSavedViewMode()) return;
+      state.viewMode = e.matches ? "list" : "large";
+      applyViewModeUI();
+    });
   }
 
   function setViewMode(mode) {
@@ -1061,7 +1075,7 @@
         period: "morning",
         icon: "sunrise",
         pill: "Morning • Kiribath, Hoppers & Pol Roti",
-        tags: ["Hoppers", "Pol Roti", "Kiribath", "Ella"],
+        tags: ["Hoppers", "Kandy", "Tea"],
         heroBg: "./assets/images/hero-morning.jpg",
         heroBgFallback: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=1600&q=85"
       };
@@ -1071,7 +1085,7 @@
         period: "lunch",
         icon: "sun",
         pill: "Lunch • Rice & Curry, Biriyani & Lamprais",
-        tags: ["Rice & Curry", "Biriyani", "Passara", "Kandy"],
+        tags: ["Rice & Curry", "Passara", "Tea"],
         heroBg: "./assets/images/hero-afternoon.jpg",
         heroBgFallback: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=1600&q=85"
       };
@@ -1081,7 +1095,7 @@
         period: "evening",
         icon: "clock",
         pill: "Evening • Kottu, Hoppers & Ceylon Tea",
-        tags: ["Pol Roti", "Tea", "Ella", "Galle"],
+        tags: ["Pol Roti", "Ella", "Tea"],
         heroBg: "./assets/images/hero-evening-night.jpg",
         heroBgFallback: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=85"
       };
@@ -1090,7 +1104,7 @@
       period: "evening",
       icon: "moon",
       pill: "Night • Kottu, Biriyani & Short Eats",
-      tags: ["Kottu", "Biriyani", "Badulla", "Colombo"],
+      tags: ["Kottu", "Colombo", "Tea"],
       heroBg: "./assets/images/hero-evening-night.jpg",
       heroBgFallback: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=85"
     };
@@ -2047,6 +2061,13 @@
       ? "<span class='badge badge-google' title='Google Rating (non-binding reference)'>" + lucideIcon("star", "icon-xs icon-star-filled") + "<span>Google " + shop.googleRating.toFixed(1) + "</span></span>"
       : "";
 
+    let listCueHtml = "<span class='list-highlight-tag is-open'><span>Open</span></span>";
+    if (shop.distanceKm !== null) {
+      listCueHtml = "<span class='list-highlight-tag is-distance'>" + lucideIcon("map-pin", "icon-xs") + "<span>~" + shop.distanceKm.toFixed(1) + " km</span></span>";
+    } else if (shop.googleRating) {
+      listCueHtml = "<span class='list-highlight-tag is-rating'>" + lucideIcon("star", "icon-xs icon-star-filled") + "<span>" + shop.googleRating.toFixed(1) + "</span></span>";
+    }
+
     return (
       "<article class='shop-card glass-surface' data-shop-id='" + escapeHtml(shop.id) + "' tabindex='0'>" +
         "<div class='shop-img-wrap'>" +
@@ -2056,12 +2077,16 @@
         "</div>" +
         "<div class='shop-body'>" +
           "<h3 class='shop-name'>" + escapeHtml(shop.name) + "</h3>" +
-          "<p class='shop-location'>" + lucideIcon("map-pin", "icon-xs") + "<span>" + escapeHtml(shop.town) + ", " + escapeHtml(shop.district) + " • " + escapeHtml(shop.address) + "</span></p>" +
+          "<p class='shop-location'>" + lucideIcon("map-pin", "icon-xs") + "<span><span class='loc-town'>" + escapeHtml(shop.town) + "</span><span class='loc-extra'>, " + escapeHtml(shop.district) + " • " + escapeHtml(shop.address) + "</span></span></p>" +
           "<p class='shop-hours'>" + lucideIcon("clock", "icon-xs") + "<span>" + escapeHtml(shop.hours) + "<span class='poya-note'>* Special / Poya day hours follow Terms &amp; Conditions</span></span></p>" +
           "<div class='shop-footer'>" +
             "<span class='view-count-pill'>" + lucideIcon("eye", "icon-xs") + "<span>" + Number(shop.viewCount || 0).toLocaleString() + " views</span></span>" +
             "<a href='" + escapeHtml(shop.mapsUrl) + "' target='_blank' rel='noopener noreferrer' class='maps-chip' data-stop-card='true'>" + lucideIcon("map", "icon-xs") + "<span>Google Maps</span>" + lucideIcon("external-link", "icon-xs") + "</a>" +
           "</div>" +
+        "</div>" +
+        "<div class='list-right-col'>" +
+          listCueHtml +
+          "<span class='list-tap-cue' aria-hidden='true'><span>Menu</span>" + lucideIcon("chevron-right", "icon-xs") + "</span>" +
         "</div>" +
       "</article>"
     );
@@ -2077,6 +2102,7 @@
       ? "<span class='badge badge-google' title='Google Rating (non-binding reference)'>" + lucideIcon("star", "icon-xs icon-star-filled") + "<span>Google " + shop.googleRating.toFixed(1) + "</span></span>"
       : "";
     const catBadge = "<span class='badge badge-category'>" + escapeHtml(dish.category) + "</span>";
+    const dishNote = dish.description || dish.category;
 
     return (
       "<article class='dish-result-card glass-surface' data-shop-id='" + escapeHtml(shop.id) + "' data-item-id='" + escapeHtml(dish.id) + "' tabindex='0'>" +
@@ -2088,6 +2114,7 @@
         "<div class='shop-body'>" +
           "<h3 class='shop-name'>" + escapeHtml(dish.name) + "</h3>" +
           "<p class='dish-shop-subtitle'>" + lucideIcon("store", "icon-xs") + "<span>" + escapeHtml(shop.name) + "</span></p>" +
+          "<p class='dish-list-desc'>" + escapeHtml(dishNote) + "</p>" +
           "<p class='shop-location'>" + lucideIcon("map-pin", "icon-xs") + "<span>" + escapeHtml(shop.town) + ", " + escapeHtml(shop.district) + "</span></p>" +
           "<div class='price-variants'>" +
             "<span class='price-pill'>Normal: <strong>" + formatLKR(dish.normalPrice) + "</strong></span>" +
@@ -2097,6 +2124,10 @@
             "<span class='view-count-pill'>Tap for details &amp; full menu</span>" +
             "<a href='" + escapeHtml(shop.mapsUrl) + "' target='_blank' rel='noopener noreferrer' class='maps-chip' data-stop-card='true'>" + lucideIcon("map", "icon-xs") + "<span>Maps</span>" + lucideIcon("external-link", "icon-xs") + "</a>" +
           "</div>" +
+        "</div>" +
+        "<div class='list-right-col'>" +
+          "<span class='list-price-main'>" + formatLKR(dish.normalPrice) + "</span>" +
+          "<span class='list-tap-cue is-muted' aria-hidden='true'>" + lucideIcon("chevron-right", "icon-xs") + "</span>" +
         "</div>" +
       "</article>"
     );
