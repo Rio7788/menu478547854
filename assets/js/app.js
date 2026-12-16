@@ -2251,7 +2251,7 @@
 
   function initScrollReveal() {
     const targets = document.querySelectorAll(
-      ".below-hero-search-card, .filter-toolbar, .results-header-row, .empty-state, .site-footer"
+      ".below-hero-search-card, .filter-toolbar, .results-header-row, .empty-state"
     );
     observeScrollReveal(targets, false);
   }
@@ -3175,6 +3175,56 @@
   }
   /* === COMPARE FEATURE END === */
 
+  /* === CEYLONTABLE FOOTER START === */
+  function initCeylonFooter() {
+    document.querySelectorAll("[data-ct-footer-nav]").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        const action = el.getAttribute("data-ct-footer-nav");
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (action === "home") {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+        } else if (action === "search") {
+          e.preventDefault();
+          scrollToSearchSection(true);
+        } else if (action === "restaurants") {
+          e.preventDefault();
+          const target = document.getElementById("discoverySection");
+          if (target) target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        } else if (action === "compare") {
+          e.preventDefault();
+          if (typeof openCompareModal === "function" && Array.isArray(compareItems) && compareItems.length > 0) {
+            openCompareModal();
+          } else {
+            showToast("Your compare shortlist is empty — tap + on any dish to add it.");
+          }
+        }
+      });
+    });
+
+    const revealItems = document.querySelectorAll(".ct-footer-reveal");
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (revealItems.length > 0 && !reduceMotion && typeof window.IntersectionObserver === "function") {
+      revealItems.forEach(function (el) { el.classList.add("is-pending"); });
+      const footerObserver = new window.IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          el.classList.remove("is-pending");
+          el.classList.add("is-visible");
+          observer.unobserve(el);
+          setTimeout(function () {
+            el.style.willChange = "auto";
+          }, 600);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+      revealItems.forEach(function (el) { footerObserver.observe(el); });
+    } else {
+      revealItems.forEach(function (el) { el.classList.add("is-visible"); });
+    }
+  }
+  /* === CEYLONTABLE FOOTER END === */
+
   function init() {
     initPreloader();
     state.shops = SAMPLE_RESTAURANTS.map(function (s) { return Object.assign({}, s); });
@@ -3191,6 +3241,8 @@
     bindGlobalEvents();
     /* === COMPARE FEATURE HOOK === */
     if (typeof initCompareFeature === "function") initCompareFeature();
+    /* === CEYLONTABLE FOOTER HOOK === */
+    if (typeof initCeylonFooter === "function") initCeylonFooter();
     renderDiscovery();
     window.requestAnimationFrame(function () {
       centerActiveFilterChip("#restaurantFilterRow", false);
