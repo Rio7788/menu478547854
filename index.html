@@ -178,15 +178,6 @@
           <div id="timeMoodTags" class="quick-cravings" aria-label="Time-aware dish and place suggestions"></div>
         </div>
 
-        <!-- Unified Search Switcher Tabs (Visible when searching) -->
-        <div id="unifiedSearchTabs" class="unified-tabs glass-surface" hidden>
-          <div class="unified-tab-row" role="tablist" aria-label="Unified Search Result Types">
-            <button type="button" class="unified-tab active" data-search-tab="all" role="tab" aria-selected="true">All Matches (<span id="countAllMatches">0</span>)</button>
-            <button type="button" class="unified-tab" data-search-tab="dishes" role="tab" aria-selected="false">Dishes (<span id="countDishMatches">0</span>)</button>
-            <button type="button" class="unified-tab" data-search-tab="restaurants" role="tab" aria-selected="false">Restaurants (<span id="countShopMatches">0</span>)</button>
-          </div>
-        </div>
-
         <!-- Practical Filter Pills (With Inline Clear "×" Inside "Near" Button) -->
         <div class="filter-toolbar glass-surface">
           <div id="restaurantFilterRow" class="filter-row" role="group" aria-label="Restaurant Filters">
@@ -229,6 +220,15 @@
               <i data-lucide="star" class="icon icon-xs" aria-hidden="true"></i>
               <span>Google Rating</span>
             </button>
+          </div>
+        </div>
+
+        <!-- Unified Search Switcher Tabs (Visible when searching) -->
+        <div id="unifiedSearchTabs" class="unified-tabs glass-surface" hidden>
+          <div class="unified-tab-row" role="tablist" aria-label="Unified Search Result Types">
+            <button type="button" class="unified-tab active" data-search-tab="all" role="tab" aria-selected="true">All (<span id="countAllMatches">0</span>)</button>
+            <button type="button" class="unified-tab" data-search-tab="dishes" role="tab" aria-selected="false">Dishes (<span id="countDishMatches">0</span>)</button>
+            <button type="button" class="unified-tab" data-search-tab="restaurants" role="tab" aria-selected="false">Restaurants (<span id="countShopMatches">0</span>)</button>
           </div>
         </div>
 

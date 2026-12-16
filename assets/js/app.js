@@ -921,7 +921,19 @@
     const searchSec = document.getElementById("searchSection");
     const kInput = document.getElementById("keywordSearch");
     if (searchSec) {
-      searchSec.scrollIntoView({ behavior: "smooth", block: "start" });
+      const rectTop = searchSec.getBoundingClientRect().top;
+      const currentY = window.scrollY || window.pageYOffset || 0;
+      const targetTop = currentY + rectTop;
+      const scrollingDown = targetTop > currentY + 4;
+      const header = document.getElementById("siteHeader");
+      const headerHeight = !scrollingDown && header ? header.offsetHeight : 0;
+      const desiredY = Math.max(0, targetTop - (headerHeight + 12));
+      const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      window.scrollTo({
+        top: desiredY,
+        behavior: reduceMotion ? "auto" : "smooth"
+      });
     }
     if (shouldFocus && kInput) {
       setTimeout(function () {
