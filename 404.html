@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070707" />
+  <title>404 — Page Not Found | CeylonTable</title>
+  <meta name="description" content="The page you requested on CeylonTable could not be found. Return home to discover Sri Lankan dishes and local restaurants." />
+  <meta name="robots" content="noindex, follow" />
+
+  <script>
+    (function () {
+      var keys = ["ceylontable_theme", "ceylontable-theme", "ct_theme", "theme"];
+      var theme = "dark";
+      try {
+        for (var i = 0; i < keys.length; i++) {
+          var v = localStorage.getItem(keys[i]);
+          if (v === "light" || v === "dark") {
+            theme = v;
+            break;
+          }
+        }
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", theme);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", theme === "light" ? "#e8eaee" : "#070707");
+    })();
+  </script>
+
+  <style>
+    /* =========================================
+       CEYLONTABLE - 404 PAGE NOT FOUND
+       Standalone Mobile-First HTML / CSS / JS
+    ========================================= */
+
+    :root {
+      color-scheme: dark;
+      --bg: #070707;
+      --card: #0f0f0f;
+      --card-hover: #141414;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.13);
+
+      --text: #f5f5f5;
+      --muted: #9a9aa0;
+      --subtle: #73737a;
+
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.11);
+      --accent-border: rgba(249, 115, 22, 0.24);
+
+      --header-bg: rgba(7, 7, 7, 0.94);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #e8eaee;
+      --card: #ffffff;
+      --card-hover: #f8f9fa;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.15);
+
+      --text: #171717;
+      --muted: #5c626d;
+      --subtle: #7c828d;
+
+      --accent: #ea580c;
+      --accent-soft: rgba(234, 88, 12, 0.09);
+      --accent-border: rgba(234, 88, 12, 0.22);
+
+      --header-bg: rgba(232, 234, 238, 0.94);
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.05);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+
+    button {
+      font: inherit;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    /* =========================================
+       STICKY TOP BAR
+    ========================================= */
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: color 0.18s ease, transform 0.18s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      transform: translate3d(-3px, 0, 0);
+    }
+
+    .back-arrow {
+      display: inline-flex;
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 0 12px;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent-border);
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.97);
+    }
+
+    .theme-icon {
+      display: inline-flex;
+      color: var(--accent);
+    }
+
+    /* =========================================
+       404 MAIN SECTION (MOBILE-FIRST)
+    ========================================= */
+
+    .error-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .error-wrapper {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 44px 16px 48px;
+    }
+
+    .error-card {
+      padding: 28px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 18px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 5px;
+    }
+
+    .error-code-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .error-code {
+      font-size: clamp(46px, 12vw, 72px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -2.5px;
+      color: var(--accent);
+    }
+
+    .error-badge-icon {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      font-size: clamp(24px, 5vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.9px;
+      line-height: 1.2;
+    }
+
+    .error-message {
+      max-width: 540px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .error-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      transition: border-color 0.18s ease, color 0.18s ease, transform 0.16s ease, opacity 0.18s ease;
+    }
+
+    .btn-action:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    .btn-action--primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-action--primary:hover {
+      color: #ffffff;
+      opacity: 0.92;
+    }
+
+    .quick-links-block {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .quick-links-title {
+      margin-bottom: 12px;
+      color: var(--subtle);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+
+    .quick-links-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .quick-link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 42px;
+      padding: 10px 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+
+    .quick-link-item:hover {
+      border-color: var(--accent-border);
+      color: var(--text);
+      transform: translate3d(2px, 0, 0);
+    }
+
+    .quick-link-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .quick-link-left svg {
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .quick-link-arrow {
+      flex-shrink: 0;
+      color: var(--subtle);
+      transition: color 0.18s ease;
+    }
+
+    .quick-link-item:hover .quick-link-arrow {
+      color: var(--accent);
+    }
+
+    /* =========================================
+       CEYLONTABLE FOOTER (SAME STRUCTURE AS INDEX.HTML)
+    ========================================= */
+
+    .ct-footer {
+      background: var(--bg);
+      color: var(--text);
+      border-top: 1px solid var(--border);
+    }
+
+    .ct-footer-inner {
+      width: min(1120px, calc(100% - 42px));
+      margin: 0 auto;
+      padding: 48px 0 24px;
+    }
+
+    .ct-footer-brand {
+      max-width: 640px;
+    }
+
+    .ct-brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .ct-brand-mark {
+      width: 39px;
+      height: 39px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 7px 22px rgba(249, 115, 22, 0.17);
+    }
+
+    .ct-brand-mark svg {
+      width: 23px;
+      height: 23px;
+    }
+
+    .ct-brand-name {
+      font-size: 23px;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .ct-brand-name span {
+      color: var(--accent);
+    }
+
+    .ct-brand-tagline {
+      max-width: 510px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .ct-footer-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 40px;
+    }
+
+    .ct-footer-nav-group h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .ct-footer-nav-group h2::before {
+      content: "";
+      width: 3px;
+      height: 17px;
+      border-radius: 9px;
+      background: var(--accent);
+    }
+
+    .ct-footer-links {
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ct-footer-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: fit-content;
+      min-height: 34px;
+      padding: 5px 0;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 11px;
+      line-height: 1.4;
+      transition: color 0.18s ease, transform 0.18s ease;
+    }
+
+    .ct-footer-links a:hover {
+      color: var(--text);
+      transform: translate3d(3px, 0, 0);
+    }
+
+    .ct-footer-links .ct-link-icon {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+      color: var(--subtle);
+      transition: color 0.18s ease;
+    }
+
+    .ct-footer-links a:hover .ct-link-icon {
+      color: var(--accent);
+    }
+
+    .ct-footer-disclaimer {
+      display: grid;
+      grid-template-columns: 29px minmax(0, 1fr);
+      align-items: center;
+      gap: 11px;
+      margin-top: 32px;
+      padding: 14px 13px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--card);
+    }
+
+    .ct-disclaimer-icon {
+      display: grid;
+      place-items: center;
+      width: 27px;
+      height: 27px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .ct-disclaimer-icon svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .ct-footer-disclaimer p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .ct-footer-disclaimer strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .ct-footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 24px;
+      padding-top: 17px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ct-copyright {
+      margin: 0;
+      color: var(--subtle);
+      font-size: 10px;
+      line-height: 1.6;
+    }
+
+    .ct-footer-bottom-right {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ct-footer-email {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 10px;
+      transition: color 0.18s ease;
+    }
+
+    .ct-footer-email:hover {
+      color: var(--text);
+    }
+
+    .ct-footer-email::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .ct-made-for {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--subtle);
+      font-size: 10px;
+    }
+
+    .ct-made-for svg {
+      width: 13px;
+      height: 13px;
+      color: var(--accent);
+    }
+
+    .ct-footer-reveal.is-pending {
+      opacity: 0;
+      transform: translate3d(0, 13px, 0);
+      will-change: transform, opacity;
+    }
+
+    .ct-footer-reveal.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    /* =========================================
+       TABLET & DESKTOP ENHANCEMENTS
+    ========================================= */
+
+    @media (min-width: 640px) {
+      .topbar {
+        height: 68px;
+        padding: 0 24px;
+      }
+
+      .back-link {
+        font-size: 13px;
+      }
+
+      .error-wrapper {
+        padding: 64px 22px 72px;
+      }
+
+      .error-card {
+        padding: 38px 36px;
+        border-radius: 16px;
+      }
+
+      .error-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .quick-links-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .ct-footer-inner {
+        width: min(1120px, calc(100% - 64px));
+        padding: 68px 0 28px;
+      }
+
+      .ct-brand-mark {
+        width: 43px;
+        height: 43px;
+        border-radius: 13px;
+      }
+
+      .ct-brand-mark svg {
+        width: 25px;
+        height: 25px;
+      }
+
+      .ct-brand-name {
+        font-size: 25px;
+      }
+
+      .ct-brand-tagline {
+        margin-top: 16px;
+        font-size: 14px;
+        line-height: 1.75;
+      }
+
+      .ct-footer-nav-grid {
+        gap: clamp(28px, 7vw, 100px);
+        margin-top: 52px;
+      }
+
+      .ct-footer-nav-group h2 {
+        gap: 11px;
+        margin-bottom: 18px;
+        font-size: 13px;
+      }
+
+      .ct-footer-links {
+        gap: 5px;
+      }
+
+      .ct-footer-links a {
+        gap: 10px;
+        min-height: 37px;
+        font-size: 13px;
+      }
+
+      .ct-footer-links .ct-link-icon {
+        width: 16px;
+        height: 16px;
+      }
+
+      .ct-footer-disclaimer {
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 15px;
+        margin-top: 44px;
+        padding: 18px 20px;
+        border-radius: 13px;
+      }
+
+      .ct-disclaimer-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+      }
+
+      .ct-disclaimer-icon svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .ct-footer-disclaimer p {
+        font-size: 11px;
+        line-height: 1.7;
+      }
+
+      .ct-footer-bottom {
+        flex-direction: row;
+        align-items: center;
+        gap: 18px;
+        margin-top: 32px;
+        padding-top: 20px;
+      }
+
+      .ct-footer-bottom-right {
+        width: auto;
+        justify-content: flex-end;
+        gap: 18px;
+      }
+
+      .ct-copyright,
+      .ct-footer-email,
+      .ct-made-for {
+        font-size: 11px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .topbar {
+        padding: 0 35px;
+      }
+    }
+
+    @media (max-width: 365px) {
+      .ct-footer-inner {
+        width: calc(100% - 32px);
+      }
+
+      .ct-footer-nav-grid {
+        gap: 13px;
+      }
+
+      .ct-footer-links a {
+        font-size: 10px;
+      }
+
+      .ct-footer-nav-group h2 {
+        font-size: 10px;
+      }
+
+      .ct-brand-name {
+        font-size: 21px;
+      }
+
+      .ct-footer-email {
+        font-size: 9.5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .ct-footer-reveal.is-pending {
+        opacity: 1;
+        transform: none;
+        will-change: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================
+       STICKY HEADER
+  ====================================== -->
+  <header class="topbar">
+    <a href="index.html" class="back-link">
+      <span class="back-arrow" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+      </span>
+      <span>Back to CeylonTable</span>
+    </a>
+
+    <button
+      class="theme-toggle"
+      id="themeToggle"
+      type="button"
+      aria-label="Switch to light mode"
+      aria-pressed="false"
+    >
+      <span class="theme-icon" id="themeIcon" aria-hidden="true"></span>
+      <span id="themeText">Light Mode</span>
+    </button>
+  </header>
+
+  <!-- =====================================
+       404 NOT FOUND CONTENT
+  ====================================== -->
+  <main class="error-main">
+    <div class="error-wrapper">
+      <section class="error-card" aria-labelledby="errorHeading">
+        <div class="eyebrow">CEYLONTABLE / ERROR 404</div>
+
+        <div class="error-code-row">
+          <span class="error-code" aria-hidden="true">404</span>
+          <span class="error-badge-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+              <path d="M7 2v20"/>
+              <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+            </svg>
+          </span>
+        </div>
+
+        <h1 id="errorHeading">Page Not Found</h1>
+        <p class="error-message">
+          Sorry, the page or link you requested could not be found on CeylonTable. It
+          may have moved, been removed, or the web address may have been mistyped.
+        </p>
+
+        <div class="error-actions">
+          <a href="index.html" class="btn-action btn-action--primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>
+            </svg>
+            <span>Back to CeylonTable Home</span>
+          </a>
+          <a href="index.html#searchSection" class="btn-action">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+            <span>Search Dishes &amp; Places</span>
+          </a>
+        </div>
+
+        <div class="quick-links-block">
+          <p class="quick-links-title">Or visit one of our main pages</p>
+          <div class="quick-links-grid">
+            <a href="privacy-policy.html" class="quick-link-item">
+              <span class="quick-link-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg>
+                <span>Privacy Policy</span>
+              </span>
+              <svg class="quick-link-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            <a href="terms.html" class="quick-link-item">
+              <span class="quick-link-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v6h5M9 13h7M9 17h7"/></svg>
+                <span>Terms &amp; Conditions</span>
+              </span>
+              <svg class="quick-link-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            <a href="disclaimer.html" class="quick-link-item">
+              <span class="quick-link-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg>
+                <span>Listing Disclaimer</span>
+              </span>
+              <svg class="quick-link-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            <a href="contact.html" class="quick-link-item">
+              <span class="quick-link-left">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+                <span>Report / Contact Us</span>
+              </span>
+              <svg class="quick-link-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =====================================
+       CEYLONTABLE FOOTER (SAME STRUCTURE AS INDEX.HTML)
+  ====================================== -->
+  <footer class="ct-footer" id="siteFooter">
+    <div class="ct-footer-inner">
+      <section class="ct-footer-brand ct-footer-reveal" aria-label="CeylonTable brand">
+        <a class="ct-brand-lockup" href="index.html" aria-label="CeylonTable home">
+          <span class="ct-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 4v8M12 4v8M16 4v8M8 12c0 3 2 5 4 5s4-2 4-5M12 17v11M24 4c-3 4-4 8-4 12 0 3 1 5 3 6v6M24 4v18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="ct-brand-name">Ceylon<span>Table</span></span>
+        </a>
+        <p class="ct-brand-tagline">Discover authentic Sri Lankan dishes &amp; local dining spots across 25 districts.</p>
+      </section>
+
+      <nav class="ct-footer-nav-grid ct-footer-reveal" aria-label="Footer navigation">
+        <section class="ct-footer-nav-group" aria-labelledby="ctFooterExploreHeading">
+          <h2 id="ctFooterExploreHeading">Explore</h2>
+          <ul class="ct-footer-links">
+            <li><a href="index.html"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</a></li>
+            <li><a href="index.html#searchSection"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg>Search Dishes</a></li>
+            <li><a href="index.html#discoverySection"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.3 11H6.3L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2M8 12h8"/></svg>Top Restaurants</a></li>
+            <li><a href="index.html#discoverySection"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg>Compare Shortlist</a></li>
+          </ul>
+        </section>
+
+        <section class="ct-footer-nav-group" aria-labelledby="ctFooterLegalHeading">
+          <h2 id="ctFooterLegalHeading">Legal &amp; Info</h2>
+          <ul class="ct-footer-links">
+            <li><a href="privacy-policy.html"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg>Privacy Policy</a></li>
+            <li><a href="terms.html"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v6h5M9 13h7M9 17h7"/></svg>Terms &amp; Conditions</a></li>
+            <li><a href="disclaimer.html"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/></svg>Listing Disclaimer</a></li>
+            <li><a href="contact.html"><svg class="ct-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>Report / Contact Us</a></li>
+          </ul>
+        </section>
+      </nav>
+
+      <aside class="ct-footer-disclaimer ct-footer-reveal" aria-label="Information accuracy disclaimer">
+        <span class="ct-disclaimer-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span>
+        <p><strong>For discovery purposes only.</strong> Menu prices and availability may change and can vary by restaurant. Please confirm current details directly with the restaurant. CeylonTable does not process direct orders or payments.</p>
+      </aside>
+
+      <div class="ct-footer-bottom ct-footer-reveal">
+        <p class="ct-copyright">© 2026 CeylonTable. All rights reserved.</p>
+        <div class="ct-footer-bottom-right">
+          <a class="ct-footer-email" href="mailto:hello@ceylontable.lk">hello@ceylontable.lk</a>
+          <span class="ct-made-for"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-4.7-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.3-8 11-8 11Z"/></svg>Made for Sri Lanka</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================
+       JAVASCRIPT
+  ====================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      var themeToggle = document.getElementById("themeToggle");
+      var themeIcon = document.getElementById("themeIcon");
+      var themeText = document.getElementById("themeText");
+      var root = document.documentElement;
+
+      var PRIMARY_THEME_KEY = "ceylontable_theme";
+      var THEME_KEYS = ["ceylontable_theme", "ceylontable-theme", "ct_theme", "theme"];
+
+      var SUN_SVG =
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<circle cx="12" cy="12" r="4"/>' +
+          '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>' +
+        "</svg>";
+
+      var MOON_SVG =
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>' +
+        "</svg>";
+
+      function getSavedTheme() {
+        try {
+          for (var i = 0; i < THEME_KEYS.length; i++) {
+            var val = localStorage.getItem(THEME_KEYS[i]);
+            if (val === "dark" || val === "light") return val;
+          }
+        } catch (err) {}
+        return "dark";
+      }
+
+      function applyTheme(theme, save) {
+        var selectedTheme = theme === "light" ? "light" : "dark";
+        var isDark = selectedTheme === "dark";
+
+        root.setAttribute("data-theme", selectedTheme);
+        themeIcon.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+        themeText.textContent = isDark ? "Light Mode" : "Dark Mode";
+        themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        themeToggle.setAttribute("aria-pressed", String(!isDark));
+
+        var themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          themeMeta.setAttribute("content", isDark ? "#070707" : "#e8eaee");
+        }
+
+        if (save !== false) {
+          try {
+            localStorage.setItem(PRIMARY_THEME_KEY, selectedTheme);
+            localStorage.setItem("ceylontable-theme", selectedTheme);
+          } catch (err) {}
+        }
+      }
+
+      applyTheme(getSavedTheme(), false);
+
+      themeToggle.addEventListener("click", function () {
+        var currentTheme = root.getAttribute("data-theme");
+        applyTheme(currentTheme === "dark" ? "light" : "dark", true);
+      });
+
+      window.addEventListener("storage", function (event) {
+        if (THEME_KEYS.indexOf(event.key) !== -1) {
+          if (event.newValue === "dark" || event.newValue === "light") {
+            applyTheme(event.newValue, false);
+          }
+        }
+      });
+
+      /* GPU-friendly footer reveal matching index.html and legal pages. */
+      var revealItems = document.querySelectorAll(".ct-footer-reveal");
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (revealItems.length > 0 && !reduceMotion && typeof window.IntersectionObserver === "function") {
+        revealItems.forEach(function (el) { el.classList.add("is-pending"); });
+        var footerObserver = new window.IntersectionObserver(function (entries, observer) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var el = entry.target;
+            el.classList.remove("is-pending");
+            el.classList.add("is-visible");
+            observer.unobserve(el);
+            setTimeout(function () {
+              el.style.willChange = "auto";
+            }, 600);
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+        revealItems.forEach(function (el) { footerObserver.observe(el); });
+      } else {
+        revealItems.forEach(function (el) { el.classList.add("is-visible"); });
+      }
+    })();
+  </script>
+</body>
+</html>
